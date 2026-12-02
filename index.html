@@ -5114,8 +5114,118 @@ theme = function() {
     const m = man({ s, mouth: "smile", hat: "beanie", hc: "#e8374f", sc: "#2f9e6e", armR: arm, armRkt: kt, armDur: T2, itemR: shovel, armL: [-25, -40, -25], armLdur: T2, leanAn: lean, leanKt: kt, leanDur: T2, extra: chips });
     return wrapG(x, y, m + pile);
   }
+  const excl = (x, y, kt, T2) => `<g transform="translate(${n1(x)} ${n1(y)})">${fadeK(["0", "0", "1", "1", "0", "0"], kt, T2)}<circle r="7" fill="#fff" stroke="#e8374f" stroke-width="1.2"/><text x="0" y="3.6" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="11" fill="#e8374f">!</text></g>`;
+  const heart = `<path d="M0 3C-5 -1 -4 -6 0 -3C4 -6 5 -1 0 3Z" fill="#e8374f"/>`;
+  function sceneBaby(c) {
+    const s = c.ss * 0.82, x = c.sx - c.ss * 0.35, y = c.near(x) + 2, bs = s * 0.5, bx = x + s * 0.7, by = c.near(bx) + 2, T2 = 2.4;
+    const kt = [0, 0.3, 0.42, 0.58, 1];
+    const big = man({ s, mouth: "smile", hat: "top", armR: [-35, -35, 26, -35, -35], armRkt: kt, armDur: T2, armL: -30, leanAn: [3, 3, 10, 3, 3], leanKt: kt, leanDur: T2, headRot: [2, 2, 10, 2, 2], headKt: kt, headDur: T2 });
+    const baby = man({ s: bs, mouth: "smile", hat: "beanie", hc: "#e8374f", sc: "#3a7bd5", armL: [-60, -85, -60], armR: [-60, -85, -60], armDur: 0.7, br: 0.03, bl: 3 });
+    const hh = `<g transform="translate(${n1(bx)} ${n1(by - bs * 1.35)})"><g>${lin("translate", ["0,0", "0,0", "0,-18", "0,-26"], T2, [0, 0.44, 0.9, 1])}${fadeK(["0", "0", "1", "0", "0"], [0, 0.44, 0.5, 0.92, 1], T2)}${heart}</g></g>`;
+    return wrapG(x, y, big) + wrapG(bx, by, `<g>${lin("scale", ["1 1", "1 1", "1.1 .86", "1 1", "1 1"], T2, [0, 0.4, 0.46, 0.7, 1])}${baby}</g>`) + hh;
+  }
+  function sceneJuggle(c) {
+    const s = c.ss * 0.86, x = c.sx, y = c.near(x) + 2, { c2, r2 } = dims(s), T2 = 2.1, rx = s * 0.42, ry = s * 0.2, cy = c2 - r2 * 0.2 - s * 0.32;
+    const path = `M${n1(x - rx)} ${n1(y + cy)}a${n1(rx)} ${n1(ry)} 0 1 1 ${n1(rx * 2)} 0a${n1(rx)} ${n1(ry * 0.45)} 0 1 1 ${n1(-rx * 2)} 0`;
+    const balls = [["#fff", 0], ["#ffd45e", -T2 / 3], ["#ff8fa3", -2 * T2 / 3]].map(([col, b]) => `<circle r="${n1(s * 0.05)}" fill="${col}" stroke="#9cc4ea" stroke-width=".6"><animateMotion path="${path}" dur="${T2}s" begin="${n1(b)}s" repeatCount="indefinite"/></circle>`).join("");
+    const m = man({ s, mouth: "open", hat: "top", armL: [-62, -84, -62], armR: [-84, -62, -84], armDur: T2 / 2, eyes: "open", headRot: [-4, 4, -4], headDur: T2, leanAn: [-2, 2, -2], leanDur: T2 });
+    return wrapG(x, y, m) + balls;
+  }
+  function sceneTree(c) {
+    const s = c.ss * 0.8, x = c.sx - c.ss * 0.35, y = c.near(x) + 2, tx = x + s * 0.78, ty = c.near(tx) + 2, th = s * 1.45, T2 = 9;
+    const cols = ["#ff6b7d", "#ffd45e", "#7fe3ff", "#9dffb5"], spots = [[0.02, -0.78], [0.2, -0.5], [-0.16, -0.46], [0.06, -0.3]];
+    const ak = [0], av = [-50];
+    [0.08, 0.28, 0.48, 0.68].forEach((t) => {
+      ak.push(t, t + 0.07, t + 0.12, t + 0.19);
+      av.push(-50, -24, -24, -50);
+    });
+    ak.push(1);
+    av.push(-50);
+    const tree = pine(tx, ty, th, "t3", null);
+    const orn = spots.map((p, i) => `<g transform="translate(${n1(tx + p[0] * th)} ${n1(ty + p[1] * th)})"><g>${lin("scale", ["0 0", "0 0", "1.5 1.5", "1 1", "1 1"], T2, [0, 0.14 + i * 0.2, 0.17 + i * 0.2, 0.2 + i * 0.2, 1])}<circle r="${n1(th * 0.035)}" fill="${cols[i]}" stroke="#fff" stroke-width=".6"/><circle cx="${n1(-th * 0.01)}" cy="${n1(-th * 0.012)}" r="${n1(th * 9e-3)}" fill="#fff"/></g></g>`).join("");
+    const top = `<g transform="translate(${n1(tx)} ${n1(ty - th - 3)})">${fadeK(["0", "0", "1", "1", "0", "0"], [0, 0.82, 0.86, 0.95, 0.99, 1], T2)}<path d="${star(0, 0, th * 0.07)}" fill="#ffd45e"/><circle r="${n1(th * 0.16)}" fill="url(#wg0)" opacity=".8"/></g>`;
+    const m = man({ s, mouth: "smile", hat: "beanie", hc: "#3a7bd5", armR: av, armRkt: ak, armDur: T2, armL: -30, lean: 0, leanAn: [1, 6, 1], leanDur: 2.2 });
+    return wrapG(x, y, m) + tree + orn + top;
+  }
+  function sceneFlakes(c) {
+    const s = c.ss * 0.88, x = c.sx, y = c.near(x) + 2, { r3, c3 } = dims(s), T2 = 4;
+    const mx = x + r3 * 0.2, my = y + c3 + r3 * 0.3;
+    const tongue = `<ellipse cx="${n1(r3 * 0.22)}" cy="${n1(c3 + r3 * 0.62)}" rx="${n1(r3 * 0.1)}" ry="${n1(r3 * 0.2)}" fill="#ff8fa3"/>`;
+    const fl = [0, 1, 2].map((i) => {
+      const sx0 = mx - s * 0.5 + i * s * 0.4, t0 = 0.1 + i * 0.28, v = [`${n1(sx0)},${n1(y - s * 1.9)}`, `${n1(sx0)},${n1(y - s * 1.9)}`, `${n1(mx + (i - 1) * 3)},${n1(my - s * 0.35)}`, `${n1(mx)},${n1(my)}`, `${n1(mx)},${n1(my)}`];
+      return `<g>${lin("translate", v, T2, [0, t0, t0 + 0.2, t0 + 0.26, 1])}${fadeK(["0", "0", "1", "1", "0", "0"], [0, t0, t0 + 0.02, t0 + 0.24, t0 + 0.27, 1], T2)}<g stroke="#fff" stroke-width="1.2" stroke-linecap="round"><path d="M-4 0H4M-2 -3.5L2 3.5M-2 3.5L2 -3.5"/></g></g>`;
+    }).join("");
+    const m = man({ s, mouth: "none", hat: "cap", tilt: -22, headRot: [-22, -26, -22], headDur: 1.4, armL: [-40, -55, -40], armR: [-40, -55, -40], armDur: 2, extra: tongue });
+    return wrapG(x, y, m) + fl;
+  }
+  function sceneKite(c) {
+    const s = c.ss * 0.82, x = c.sx - c.ss * 0.3, y = c.near(x) + 2, { c2, r2 } = dims(s), L = s * 0.36, T2 = 3.2, ang = -55 * Math.PI / 180;
+    const hx = x + r2 * 0.85 + L * Math.cos(ang), hy = y + c2 - r2 * 0.1 + L * Math.sin(ang);
+    const kx = x + s * 1.5, ky = y - s * 1.95, st = [[0, 0], [10, 6], [-4, -5], [0, 0]];
+    const kv = st.map((p) => `${n1(kx + p[0])},${n1(ky + p[1])}`);
+    const dv = st.map((p) => `M${n1(hx)} ${n1(hy)}Q${n1((hx + kx + p[0]) / 2)} ${n1((hy + ky + p[1]) / 2 + 16)} ${n1(kx + p[0])} ${n1(ky + p[1] + s * 0.3)}`);
+    const string = `<path d="${dv[0]}" fill="none" stroke="#fff" stroke-width=".9" opacity=".85"><animate attributeName="d" values="${dv.join(";")}" dur="${T2}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.33;.66;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1"/></path>`;
+    const k = s * 0.3, tail = `<g transform="translate(0 ${n1(k * 1.1)})"><g>${anim("rotate", ["9", "-9", "9"], 1.3, "")}<path d="M0 0Q${n1(-k * 0.3)} ${n1(k * 0.4)} 0 ${n1(k * 0.8)}T0 ${n1(k * 1.6)}" fill="none" stroke="#fff" stroke-width="1.2"/><path d="M${n1(-k * 0.12)} ${n1(k * 0.4)}L${n1(k * 0.12)} ${n1(k * 0.4)}L0 ${n1(k * 0.52)}ZM${n1(-k * 0.12)} ${n1(k * 1.1)}L${n1(k * 0.12)} ${n1(k * 1.1)}L0 ${n1(k * 1.22)}Z" fill="#ffd45e"/></g></g>`;
+    const kite = `<g>${lin("translate", kv, T2, [0, 0.33, 0.66, 1])}<g>${anim("rotate", ["-12", "10", "-6", "-12"], T2, "")}<path d="M0 ${n1(-k)}L${n1(k * 0.7)} 0L0 ${n1(k * 1.1)}L${n1(-k * 0.7)} 0Z" fill="#e8374f" stroke="#fff" stroke-width=".8"/><path d="M0 ${n1(-k)}L${n1(k * 0.7)} 0L0 0Z" fill="#ffd45e"/><path d="M0 ${n1(-k)}V${n1(k * 1.1)}M${n1(-k * 0.7)} 0H${n1(k * 0.7)}" stroke="#fff" stroke-width=".8" opacity=".8"/>${tail}</g></g>`;
+    const m = man({ s, mouth: "open", hat: "beanie", hc: "#2f9e6e", armR: [-55, -60, -55], armDur: T2 / 2, armL: -20, lean: -5, leanAn: [-4, -8, -4], leanDur: T2 / 2, headRot: [-6, -10, -6], headDur: T2 });
+    return wrapG(x, y, m) + string + kite;
+  }
+  function sceneFish(c) {
+    const s = c.ss * 0.78, x = c.sx - c.ss * 0.95, y = c.near(x) + 2, { c2, r2 } = dims(s), L = s * 0.36, T2 = 8, a = -38, ar = a * Math.PI / 180;
+    const sh = y - s * 0.1;
+    const px = x + s * 1.75, py = c.near(px) + 5, prx = s * 0.95, pry = s * 0.16;
+    const hx = x + r2 * 0.85 + L * Math.cos(ar), hy = sh + c2 - r2 * 0.1 + L * Math.sin(ar), Lr = s * 0.85;
+    const tipx = hx + Lr * Math.cos(ar), tipy = hy + Lr * Math.sin(ar), ll = Math.max(20, py - tipy);
+    const kt = [0, 0.5, 0.56, 0.66, 0.82, 1], av = [a, a, a - 26, a, a, a], cv = av.map((v) => -v + a * 2);
+    const rodItem = `<path d="M0 0L${n1(Lr)} 0" stroke="#8a5530" stroke-width="${n1(Math.max(1.4, s * 0.025))}" stroke-linecap="round"/><g transform="translate(${n1(Lr)} 0)"><g>${anim("rotate", av.map((v) => n1(-v)), T2, "", kt)}<g><animateTransform attributeName="transform" type="translate" values="0,0;0,1.6;0,0" dur="2s" repeatCount="indefinite"/><path d="M0 0V${n1(ll)}" stroke="#fff" stroke-width=".8" opacity=".85"/><circle cy="${n1(ll)}" r="${n1(s * 0.03)}" fill="#e8374f" stroke="#fff" stroke-width=".6"/></g></g></g>`;
+    const pond = `<ellipse cx="${n1(px)}" cy="${n1(py)}" rx="${n1(prx)}" ry="${n1(pry)}" fill="url(#wpd)" stroke="#fff" stroke-width="1.3"/><ellipse cx="${n1(px - prx * 0.5)}" cy="${n1(py)}" rx="${n1(prx * 0.08)}" ry="${n1(pry * 0.12)}" fill="#1b2a3d" opacity=".5"/>`;
+    const bx = tipx, by0 = py;
+    const ripple = (t) => `<ellipse cx="${n1(bx)}" cy="${n1(by0)}" rx="3" ry="1.2" fill="none" stroke="#fff" stroke-width="1" opacity="0">${lin("scale", ["0.4 0.4", "0.4 0.4", "3 3", "4 4"], T2, [0, t, t + 0.08, t + 0.14]).replace('type="scale"', 'type="scale" additive="replace"')}${fadeK(["0", "0", "0.9", "0", "0"], [0, t, t + 0.02, t + 0.14, 1], T2)}</ellipse>`;
+    const fv = [], fk = [0], fvv = [`${n1(bx)},${n1(by0)}`];
+    for (let i = 0; i <= 8; i++) {
+      const u = i / 8;
+      fvv.push(`${n1(bx + (u - 0.3) * s * 0.5)},${n1(by0 - 4 * s * 0.45 * u * (1 - u))}`);
+      fk.push(0.56 + 0.17 * u);
+    }
+    fvv.push(`${n1(bx + s * 0.25)},${n1(by0)}`);
+    fk.push(1);
+    const fish = `<g>${lin("translate", fvv, T2, fk)}${fadeK(["0", "0", "1", "1", "0", "0"], [0, 0.559, 0.56, 0.73, 0.731, 1], T2)}<g transform="rotate(-30)"><ellipse rx="${n1(s * 0.07)}" ry="${n1(s * 0.035)}" fill="#ff9f43" stroke="#fff" stroke-width=".5"/><path d="M${n1(-s * 0.06)} 0L${n1(-s * 0.12)} ${n1(-s * 0.04)}V${n1(s * 0.04)}Z" fill="#ff9f43"/><circle cx="${n1(s * 0.035)}" cy="${n1(-s * 8e-3)}" r="1" fill="#1b2a3d"/></g></g>`;
+    const bucket = `<path d="M${n1(x - s * 0.2)} ${n1(y - s * 0.28)}H${n1(x + s * 0.2)}L${n1(x + s * 0.16)} ${n1(y)}H${n1(x - s * 0.16)}Z" fill="#9fb4c8" stroke="#fff" stroke-width=".7"/><ellipse cx="${n1(x)}" cy="${n1(y - s * 0.28)}" rx="${n1(s * 0.2)}" ry="${n1(s * 0.04)}" fill="#c7d6e5" stroke="#fff" stroke-width=".6"/>`;
+    const m = man({ s, mouth: "smile", hat: "beanie", hc: "#e8374f", sc: "#3a7bd5", armR: av, armRkt: kt, armDur: T2, itemR: rodItem, armL: -25, tilt: 6, extra: "" });
+    const { c3, r3 } = dims(s);
+    return pond + ripple(0.5) + ripple(0.72) + wrapG(x, sh, m) + bucket + fish + excl(x, sh + c3 - r3 * 2.2, [0, 0.55, 0.57, 0.7, 0.72, 1], T2);
+  }
+  function sceneScope(c) {
+    const s = c.ss * 0.82, x = c.sx - c.ss * 0.3, y = c.near(x) + 2, T2 = 8, { c3, r3 } = dims(s);
+    const tx = x + s * 0.46, pv = y - s * 0.9, ty = c.near(tx) + 2;
+    const legs = `<path d="M${n1(tx)} ${n1(pv)}L${n1(tx - s * 0.3)} ${n1(ty)}M${n1(tx)} ${n1(pv)}L${n1(tx + s * 0.3)} ${n1(ty)}M${n1(tx)} ${n1(pv)}L${n1(tx + s * 0.04)} ${n1(ty)}" stroke="#7a4a22" stroke-width="${n1(s * 0.035)}" stroke-linecap="round"/>`;
+    const tube = `<g transform="translate(${n1(tx)} ${n1(pv)}) rotate(-48)"><rect x="${n1(-s * 0.2)}" y="${n1(-s * 0.07)}" width="${n1(s * 1.1)}" height="${n1(s * 0.14)}" rx="${n1(s * 0.04)}" fill="url(#wiB)" stroke="#fff" stroke-width=".7"/><rect x="${n1(s * 0.8)}" y="${n1(-s * 0.1)}" width="${n1(s * 0.16)}" height="${n1(s * 0.2)}" rx="${n1(s * 0.03)}" fill="#c0cfe0" stroke="#fff" stroke-width=".6"/><rect x="${n1(-s * 0.28)}" y="${n1(-s * 0.04)}" width="${n1(s * 0.1)}" height="${n1(s * 0.08)}" rx="2" fill="#1d2b44"/></g>`;
+    const sx0 = c.sx + c.ss * 1.55, sy0 = y - s * 2.1, ex = c.sx - c.ss * 0.5, ey = y - s * 1.05;
+    const shoot = `<g>${lin("translate", [`${n1(sx0)},${n1(sy0)}`, `${n1(sx0)},${n1(sy0)}`, `${n1(ex)},${n1(ey)}`, `${n1(ex)},${n1(ey)}`], T2, [0, 0.6, 0.74, 1])}${fadeK(["0", "0", "1", "1", "0", "0"], [0, 0.6, 0.62, 0.72, 0.74, 1], T2)}<path d="M0 0L${n1(s * 0.55)} ${n1(-s * 0.2)}" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"/><circle r="2.6" fill="#fff"/></g>`;
+    const kt = [0, 0.64, 0.72, 0.88, 0.95, 1];
+    const m = man({ s, mouth: "smile", hat: "beanie", hc: "#2f9e6e", sc: "#e8374f", tilt: 20, headRot: [20, 20, 2, 2, 20, 20], headKt: kt, headDur: T2, armR: [-22, -22, -135, -135, -22, -22], armRkt: kt, armDur: T2, armL: -30, lean: 2, leanAn: [3, 3, -6, -6, 3, 3], leanKt: kt, leanDur: T2 });
+    return legs + tube + wrapG(x, y, m) + shoot + excl(x + r3 * 0.5, y + c3 - r3 * 2.4, [0, 0.7, 0.72, 0.88, 0.9, 1], T2);
+  }
+  function sceneDoor(c) {
+    const s = c.ss * 0.7, w = c.hs * 0.95, h = c.hs * 0.5, hy = c.near(c.hx) + 3, rx = c.hx - w / 2, dcx = rx + w * 0.28, T2 = 11;
+    const xs = dcx + c.ss * 1.5, xe = dcx + s * 0.34, y0 = c.near(xs) + 2, y1 = c.near(xe) + 2;
+    const tv = [`${n1(xs)},${n1(y0)}`, `${n1(xe)},${n1(y1)}`, `${n1(xe)},${n1(y1)}`], tk = [0, 0.42, 1];
+    const bob = [0], bv = ["0,0"];
+    for (let t = 0.03; t < 0.42; t += 0.03) {
+      bob.push(t);
+      bv.push(bob.length % 2 ? "0,0" : "0,-4");
+    }
+    bob.push(0.44, 1);
+    bv.push("0,0", "0,0");
+    const glow = `<g>${fadeK(["0", "0", "0", "1", "1", "0", "0"], [0, 0.58, 0.6, 0.68, 0.84, 0.88, 1], T2)}<rect x="${n1(rx + w * 0.16)}" y="${n1(hy - h * 0.7)}" width="${n1(w * 0.24)}" height="${n1(h * 0.7)}" rx="2" fill="#ffe08a"/><circle cx="${n1(dcx)}" cy="${n1(hy - h * 0.35)}" r="${n1(h * 0.7)}" fill="url(#wg0)" opacity=".9"/></g>`;
+    const kt = [0, 0.46, 0.5, 0.54, 0.58, 0.62, 0.66, 1], ak = [-30, -30, -6, -30, -6, -30, -6, -30];
+    const m = man({ s, face: -1, mouth: "smile", hat: "top", sc: "#2f9e6e", armR: [-30, -30, -6, -30, -6, -30, -30, -30], armRkt: [0, 0.46, 0.5, 0.54, 0.58, 0.62, 0.66, 1], armDur: T2, armL: -25, itemL: `<rect x="-4" y="-7" width="9" height="9" rx="1.2" fill="#e8374f" stroke="#fff" stroke-width=".6"/><path d="M0.5 -7V2M-4 -2.5H5" stroke="#ffd45e" stroke-width="1"/>` });
+    const knock = [0.5, 0.58, 0.66].map((t) => `<g transform="translate(${n1(dcx + s * 0.02)} ${n1(hy - h * 0.55)})">${fadeK(["0", "0", "1", "0", "0"], [0, t, t + 0.01, t + 0.05, 1], T2)}<path d="M-5 -5L-8 -8M0 -7V-11M5 -5L8 -8" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></g>`).join("");
+    const man2 = `<g>${fadeK(["0", "1", "1", "0", "0"], [0, 0.04, 0.84, 0.9, 1], T2)}<g>${lin("translate", tv, T2, tk)}<g>${lin("translate", bv, T2, bob)}${m}</g></g></g>`;
+    return glow + man2 + knock;
+  }
   let SC = null, cur = -1;
-  const scenes = [sceneRead, sceneRoll, sceneSleep, sceneFight, sceneWave, sceneSled, sceneDance, sceneSkate, sceneFire, sceneShovel];
+  const scenes = [sceneRead, sceneRoll, sceneSleep, sceneFight, sceneWave, sceneSled, sceneDance, sceneSkate, sceneFire, sceneShovel, sceneBaby, sceneJuggle, sceneTree, sceneFlakes, sceneKite, sceneFish, sceneScope, sceneDoor];
   let swap = 0;
   const restart = () => {
     try {
@@ -5374,7 +5484,7 @@ theme = function() {
       o.srcs.push(r);
       lfo(rg.gain, 0.08, 4e-3, 0.01, o.srcs);
       later(() => tone(out, now(), rnd(1300, 2600), 0.06, 6e-3, "sine", rnd(700, 1100)), 350, 1400);
-      later(() => rustle(out, now(), rnd(1.4, 2.6), rnd(3800, 6300), 0.08), 5e3, 12e3);
+      later(() => rustle(out, now(), rnd(1.4, 2.6), rnd(3800, 6300), 0.045), 5e3, 12e3);
       later(() => {
         const t = now(), sc = [1568, 1760, 2093, 2349, 2637], k = Math.floor(rnd(0, 3));
         for (let i = 0; i < 3; i++) tone(out, t + i * 0.3, sc[(k + i * (Math.random() < 0.5 ? 1 : 2)) % 5], 1.1, 0.028, "sine");
@@ -5455,9 +5565,13 @@ theme = function() {
       }
     }, 1600);
   }
+  const inLink = () => {
+    const v = document.getElementById("lv");
+    return !!v && v.style.display == "block";
+  };
   function sync() {
     if (!ctx) return;
-    const want = on && !document.hidden ? upd() : "";
+    const want = on && !document.hidden && !inLink() ? upd() : "";
     if (want === curName) return;
     stopScene(cur);
     cur = null;
@@ -5465,10 +5579,10 @@ theme = function() {
     if (want) cur = scene(want);
   }
   function tap(el, soft) {
-    if (!ctx || !on || ctx.state != "running") return;
+    if (!ctx || !on || ctx.state != "running" || inLink()) return;
     const t = ctx.currentTime + 0.01, v = soft ? 0.45 : 1, name = upd();
     if (name == "winter") {
-      rustle(master, t, 0.34, rnd(4200, 6400), 0.16 * v);
+      rustle(master, t, 0.26, rnd(4600, 6600), 0.07 * v);
       tone(master, t + 0.015, pick([1568, 1760, 2093, 2349]), 0.45, 0.05 * v, "sine");
       if (!soft) tone(master, t + 0.1, pick([2637, 3136]), 0.38, 0.03, "sine");
     } else if (name == "classic") {
@@ -5510,7 +5624,18 @@ theme = function() {
     } else if (on) ctx.resume().then(sync).catch(() => {
     });
   });
-  setInterval(sync, 1e3);
+  setInterval(sync, 400);
+  const _openLink = openLink, _closeLink = closeLink;
+  openLink = function() {
+    const r = _openLink.apply(this, arguments);
+    sync();
+    return r;
+  };
+  closeLink = function() {
+    const r = _closeLink.apply(this, arguments);
+    sync();
+    return r;
+  };
   const api = {
     isOn: () => on,
     toggle() {
