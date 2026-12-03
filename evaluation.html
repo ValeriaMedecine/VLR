@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Digestif — Tests d'évaluation (QCM)</title>
+<style>
+/* ===== الثيمات (الألوان) ===== كل ثيم = مجموعة متغيرات. مثال: --ac هو اللون الرئيسي للأزرار */
+:root,[data-t=sable]{--bg:#f9f4ea;--card:#fffdf8;--line:#eadfcd;--tx:#2a2117;--mu:#7a6a55;--ac:#b45309;--ac2:#d97706;--soft:#fde9cc;--ok:#dff5e3;--okb:#1f9d55;--ko:#fde1e1;--kob:#d13b3b;color-scheme:light} /* الرملي (الافتراضي) */
+[data-t=ocean]{--bg:#eef5fb;--card:#fbfdff;--line:#d5e3f1;--tx:#102235;--mu:#5b7189;--ac:#1d5fa8;--ac2:#2f80d6;--soft:#dcebfa} /* المحيط */
+[data-t=foret]{--bg:#eef6ef;--card:#fbfefb;--line:#d3e4d5;--tx:#122418;--mu:#5b7a63;--ac:#1f7a43;--ac2:#2fa862;--soft:#d9f0e0} /* الغابة */
+[data-t=rose]{--bg:#fbeff3;--card:#fffafc;--line:#f0d5de;--tx:#2e1520;--mu:#8a5f70;--ac:#be185d;--ac2:#ec4899;--soft:#fbdbe8} /* الوردي */
+[data-t=violet]{--bg:#f3effb;--card:#fcfaff;--line:#e0d6f2;--tx:#1f1535;--mu:#6e5f8c;--ac:#6d28d9;--ac2:#8b5cf6;--soft:#e7dcfb} /* البنفسجي */
+[data-t=nuit]{--bg:#14110e;--card:#1e1a16;--line:#332c25;--tx:#f1e8dc;--mu:#a89a88;--ac:#e08a2b;--ac2:#f2a34a;--soft:#3a2c1a;--ok:#15402a;--okb:#3ec27a;--ko:#4a2020;--kob:#f06a6a;color-scheme:dark} /* الليلي */
+/* هنا يمكنك إضافة المزيد من الثيمات: انسخ سطراً وغيّر الاسم والألوان ثم أضف الاسم في قائمة THEMES بالأسفل */
+
+/* ===== الهيكل العام ===== */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent} /* العرض يشمل الحشو */
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,sans-serif} /* الخط العام */
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-align:start} /* تصفير الأزرار */
+#top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px} /* الشريط العلوي الثابت */
+.tabs{display:flex;gap:10px} /* صف التبويبات */
+.tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:14px;font-size:15px;background:var(--card);border:1px solid var(--line);font-weight:700;color:var(--mu)} /* تبويب غير نشط */
+.tabs button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent;box-shadow:0 3px 8px #0003} /* التبويب النشط */
+.nav{display:flex;align-items:center;gap:10px;margin-top:7px} /* صف الرجوع + العنوان */
+.sq{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ac)} /* الأزرار المربعة */
+#ttl{flex:1;min-width:0;font-weight:800;font-size:17px;color:var(--ac);line-height:1.25} /* عنوان الصفحة */
+#thm{padding:6px 10px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:700;font-size:14px;white-space:nowrap} /* زر الثيم */
+#menu{position:absolute;inset-inline-end:14px;top:72px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 30px #0004;display:none;z-index:9} /* قائمة الثيمات */
+#menu.on{display:block} #menu button{display:flex;gap:10px;align-items:center;padding:9px 14px;border-radius:10px;width:100%} #menu button:hover{background:var(--soft)} /* عناصر القائمة */
+.dot{width:16px;height:16px;border-radius:50%;border:1px solid #0003} /* دائرة اللون */
+#body{padding:10px 12px 100px;max-width:760px;margin:0 auto} /* منطقة المحتوى */
+/* ===== بطاقات المجلدات ===== */
+.row{display:flex;gap:10px;margin-bottom:12px;align-items:stretch} /* صف: بطاقة + دبوس */
+.fd{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:14px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);border-inline-start:6px solid var(--ac);font-weight:700;font-size:16px;box-shadow:0 2px 6px #0001} /* بطاقة مجلد */
+.fd .nm{flex:1;min-width:0;overflow-wrap:anywhere} /* اسم المجلد */
+.fd.err{border-inline-start-color:#d9483b} .fd.err .nm{text-align:center} /* بطاقة الأخطاء */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:8px 14px;border-radius:999px;background:var(--soft);color:var(--ac);font-weight:700;font-size:16px;white-space:nowrap} /* عدّاد Q */
+.err .pill{background:#fde1e1;color:#d9483b} /* عدّاد الأخطاء */
+.act{width:64px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:20px;background:var(--card);border:1px solid var(--line);color:var(--mu)} /* زر الدبوس/السلة */
+.act.on{color:var(--ac);background:var(--soft)} .act.red{color:#d9483b} /* دبوس مثبّت / سلة */
+.empty{padding:30px 10px;text-align:center;color:var(--mu)} /* رسالة فارغة */
+/* ===== شاشة المراجعة ===== */
+.crumb{color:var(--mu);font-size:12px;margin-bottom:3px} /* مسار صغير */
+.prog{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px;margin-bottom:8px} .bar2{flex:1;height:5px;background:var(--line);border-radius:6px;overflow:hidden} .bar2 i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))} /* شريط التقدم */
+.q{font-weight:700;font-size:16px;line-height:1.4;margin-bottom:8px} .hint{color:var(--mu);font-size:12px;margin:-4px 0 6px} /* نص السؤال */
+.op{display:flex;gap:10px;align-items:center;width:100%;padding:7px 10px;margin-bottom:7px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:14.5px;line-height:1.35;box-shadow:0 1px 3px #0001} /* خيار الجواب */
+.lt{width:28px;height:28px;font-size:13px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--ac);font-weight:800} /* حرف A B C */
+.op.sel{border-color:var(--ac)} .op.ok{background:var(--ok);border-color:var(--okb)} .op.ko{background:var(--ko);border-color:var(--kob)} /* محدد / صحيح / خاطئ */
+.rev{display:flex;gap:8px;align-items:center;justify-content:center;width:100%;padding:10px;border-radius:14px;border:2px dashed var(--ac);background:var(--soft);color:var(--ac);font-weight:700;font-size:15px;margin-top:2px} /* زر Voir la réponse */
+.exp{margin-top:8px;padding:10px;font-size:14px;border-radius:12px;background:var(--card);border:1px solid var(--line)} /* الشرح */
+.fc{min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:17px;font-weight:700;margin-bottom:12px} .fc.back{background:var(--soft);color:var(--ac)} /* وجها البطاقة */
+#bar{position:fixed;inset-inline:0;bottom:0;display:flex;gap:10px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%);z-index:4} /* شريط التنقل السفلي */
+#bar button{flex:1;padding:11px;border-radius:14px;font-weight:700;text-align:center;font-size:15px} #pv{background:var(--soft);color:var(--ac)} #nx{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff} #bar button:disabled{opacity:.45} /* السابق / التالي */
+/* هنا يمكنك إضافة المزيد من التنسيقات (CSS) */
+#tc{display:none}
+</style>
+</head>
+<body>
+<!-- ===== الواجهة ===== -->
+<div id="top">
+  <div class="tabs"><button data-k="q" id="tq"></button><button data-k="c" id="tc"></button></div>
+  <div class="nav"><button class="sq" id="back"></button><div id="ttl"></div><button id="thm"></button></div>
+</div>
+<div id="menu"></div>
+<div id="body"></div>
+<div id="bar" hidden><button id="pv">‹ Précédent</button><button id="nx">Suivant ›</button></div>
+<!-- هنا يمكنك إضافة المزيد من عناصر الواجهة (HTML) -->
+
+<script>
+// ===== قاعدة الأسئلة: تعدّلها أداة الدمج (لا تغيّر شكلها) =====
+// f = المجلدات [رقم, رقم الأب, 'M', الاسم] — مثال: [1,null,'M','UEI 01']
+// q = الأسئلة [رقم, رقم المجلد, السؤال, [الخيارات], رقم الجواب أو [أرقام], الشرح]
+const DB={"v":"2026-12-01","f":[[1,null,"M","Physiologie digestive — Tests d'évaluation"],[2,1,"M","CT Test : phase bilio-pancréatique"],[3,1,"M","CT Complément : test d'évaluation Série 1"],[4,1,"M","Évaluation 2ème année — Physiologie digestive (phase I et II)"],[5,1,"M","C-T Test d'évaluation : Phase intestinale et colique – Défécation"]],"q":[[1,2,"Le foie présente toutes ses fonctions, sauf une, laquelle ? (RJ)",["Synthèse du facteur V de la coagulation","Activation de la vitamine D","Elimination des xénobiotiques","Concentration de la bile","Transformation du glucose en glycogène"],3,"Question « sauf » : la bonne réponse est l'intrus (la proposition qui ne convient pas)."],[2,2,"La bile contient tous ces éléments, sauf un, lequel ? (RJ)",["Des bicarbonates","Une lipase","De la bilirubine","Des sels biliaires","Beaucoup d’eau"],1,"Question « sauf » : la bonne réponse est l'intrus (la proposition qui ne convient pas)."],[3,2,"La vidange vésiculaire est inhibée par : (RJ)",["La présence de graisses au niveau de l’intestin","La présence de protéines au niveau  de l’intestin","La cholécystokinine","La gastrine","Le sympathique"],4,""],[4,2,"Une des enzymes pancréatiques suivantes est secrétée à l’état natif sous forme active : (RJ)",["La trypsine","La carboxypeptidase A","La carboxypeptidase B","L’elastase","L’amylase"],4,""],[5,2,"Une des enzymes suivantes est présente dans le lait maternel : (RJ)",["La phospholipase A2","L’élastase","La lipase","La colipase","La cholestérol estérase"],4,""],[6,2,"Une des enzymes suivantes est une β-galactosidase unique : (RJ)",["L’isomaltase","La saccharase","La lactase","La glucoamylase","La tréhalase"],2,""],[7,2,"La sécrétion pancréatique enzymatique amylolytique a pour effet de transformer les polysaccharides en tous ces sucres, sauf un lequel ?",["Dextrines","Saccharose","Lactose","Fructose","Maltose"],3,"Question « sauf » : la bonne réponse est l'intrus (la proposition qui ne convient pas)."],[8,2,"La sécrétion de bicarbonates par les cellules canalaires du pancréas exocrine implique tous ces éléments, sauf un lequel ?",["Une pompe H+- ATP ase","Un échangeur chlore/bicarbonates","Un canal chlore cystic fibrosis transmembrane regulatotor","Une anhydrase carbonique","Un échangeur Na+-HCO3-"],4,"Question « sauf » : la bonne réponse est l'intrus (la proposition qui ne convient pas)."],[9,3,"L’innervation des muscles masticateurs est assurée par : (RJ)",["Le XII","Le X","Le sympathique","Le VII","Le V"],4,""],[10,3,"La salive contient tous ces éléments, sauf  un lequel ? (RJ)",["K+","Amylase","Protéase","Immunoglobuline A","Mucine"],2,"Question « sauf » : la bonne réponse est l'intrus (la proposition qui ne convient pas)."],[11,3,"La sécrétion salivaire riche en protéines est stimulée par un mécanisme : (RJ)",["Adrénergique","Noradrénergique","AMPC-dépendant","Cholinergique muscarinique","A diacyl glycérol"],3,""],[12,3,"L’achalasie est caractérisée par : (RJ)",["Un reflux gastro-œsophagien constant","Un péristaltisme œsophagien excessif","Des spasmes au niveau du corps œsophagien intermittents","Une relaxation du sphincter inférieur oesopahgien absente ou incomplète","Un sphincter supérieur œsophagien dilaté"],3,""],[13,3,"La vidange gastrique est ralentie par tous ces facteurs, sauf : (RJ)",["La gastrine","La cholécystokinine","La motiline","La sécrétine","Le GIP"],2,"Question « sauf » : la bonne réponse est l'intrus (la proposition qui ne convient pas)."],[14,3,"La sécrétion gastrique acide est stimulée par : (RJ)",["La somatostatine","Le Calcitonine gene related peptide","La sécrétine","La cholécystokinine (CCK)","L’histamine"],4,""],[15,4,"Un des muscles masticateurs suivants est un abaisseur de la mandibule : (RJ)",["le masseter","le temporal","le mylohyoïdien","le ptérygoïdien médial","le ptérygoïdien latéral"],2,""],[16,4,"Le temps oral de la déglutition est : (RJ)",["sous contrôle du système nerveux autonome","volontaire","caractérisé par un arrêt bref de la respiration","caractérisé par une ouverture labiale","accompagné par une élévation du palais mou"],1,""],[17,4,"L’ouverture du sphincter œsophagien supérieur (SOS) est déclenchée par : (RJ)",["l’acétylcholine","la somatostatine","le VIP (Vasoactif intestinal peptide)","l’arrêt de la stimulation vagale","la noradrénaline"],3,""],[18,4,"La relaxation du sphincter œsophagien inférieur est favorisée par tous ces facteurs, sauf : (RJ)",["la nicotine","les prostaglandines","l’acétylcholine","le vasoactive intestinal peptide (VIP)","la somatostatine"],2,"Question « sauf » : la bonne réponse est l'intrus (la proposition qui ne convient pas)."],[19,4,"Le débit salivaire est de : (RJ)",["0,5 ml/min","1,5 ml/min","2 ml/min","3 ml/min","5 ml/min"],0,""],[20,4,"La salive primaire ou primitive : (RJ)",["est riche en bicarbonates","est isotonique au plasma","sa formation a lieu au niveau du canal strié","est riche en Na+","sa formation nécessite la présence de la pompe Na+-K+ATP ase"],1,""],[21,4,"Au niveau de l’estomac proximal, la relaxation de réception est due à l’action de tous ces facteurs, sauf un, lequel ?",["le VIP","l’oxyde nitrique (NO)","la vagotomie","la CCK","la voie non adrénergique non cholinergique vagale"],2,"Question « sauf » : la bonne réponse est l'intrus (la proposition qui ne convient pas)."],[22,4,"La vidange gastrique est accélérée par : (RJ)",["les graisses","le stress","la vagotomie","l’augmentation du volume du repas","la position allongée"],2,""],[23,4,"L’acétylcholine stimule la sécrétion gastrique acide en agissant sur : (RJ)",["un récepteur H2 de la cellule pariétale","un récepteur CCKB de la cellule pariétale","un récepteur muscarinique de la cellule pariétale","la cellule D","la cellule à sécrétine"],2,""],[24,4,"Les cellules principales gastriques sécrètent : (RJ)",["le mucus","la lipase","la gastrine","le facteur intrinsèque","les bicarbonates"],1,""],[25,4,"Les glandes pyloriques contiennent principalement des: (RJ)",["cellules à facteur intrinsèque","cellules à pepsinogène","cellules à sécrétion acide","cellules à gastrine","cellules à histamine"],3,""],[26,4,"La libération de somatostatine par les cellules D est stimulée par : (RJ)",["l’histamine","l’acétylcholine","la gastrine","la sécrétine","les bicarbonates"],3,""],[27,5,"Le complexe moteur migrant correspond à : (RJ)",["La succession, à jeun, d'ondes contractiles multiples","Une onde contractile unique dont le point de départ est le jéjunum","Une réponse motrice à l'action de la cholécystokinine","Un phénomène moteur permettant de limiter le reflux des bactéries coliques","Les propositions B et D sont justes"],3,""],[28,5,"Les haustrations sont : (RJ)",["Des mouvements coliques de brassage locaux survenant la nuit","Des contractions coliques propagées de grande amplitude survenant au réveil","Des contractions coliques segmentaires et péristaltiques antérogrades et rétrogrades","Déclenchés au niveau du côlon, principalement après les repas","Produites par un réflexe gastro-colique et la gastrine"],2,""],[29,5,"Le relâchement du sphincter anal interne est : (RJ)",["D'origine volontaire","D'origine réflexe par la distension rectale","D'origine réflexe sous le contrôle du nerf honteux (nerf pudendal)","Absent en cas de maladie de Hirschsprung (absence de cellules ganglionnaires dans les plexus nerveux végétatifs de Meissner et d'Auerbach)","Les propositions B et D sont justes"],4,""],[30,5,"La lactase: (RF)",["Est une enzyme non inductible","Est une β-galactosidase intestinale unique de la bordure en brosse","Transforme le lactose en glucose et galactose","Son déficit est accompagné par des ballonnements et dyspepsie (inconfort gastrique), diarrhée","Sont absence interdit la consommation de tous les fromages"],4,"Question de type RF : la bonne réponse est la proposition fausse."],[31,5,"Le transport des di et tripeptides au niveau de la membrane apicale de l'intestin nécessite : (RJ)",["Un canal ligand-dépendant","Un transporteur Na⁺-dépendant","Un transporteur spécifique (de type L ou Y)","Une pompe à protons H⁺","Un GLUT (the glucose transporter)"],3,""],[32,5,"Les lipides alimentaires : (RF)",["Leur solubilisation en micelles par les acides biliaires est nécessaire pour leur absorption","Sont réestérifiés à l'intérieur de l'entérocyte","Sont transportés sous forme de chylomicrons par voie lymphatique avant de rejoindre le sang","Sont transportés sous forme d'acides gras à chaîne courte par voie sanguine grâce à l'albumine","Leur absorption intestinale au niveau apical nécessite un transport actif"],4,"Question de type RF : la bonne réponse est la proposition fausse."],[33,5,"L'absorption du calcium est inhibée par tous ces facteurs, sauf : (RJ)",["Le cortisol","Les oxalates de certains végétaux","Les phytates des céréales","L'acidité","L'excès de phosphates"],3,"Question « sauf » : la bonne réponse est l'intrus (la proposition qui ne convient pas)."],[34,5,"La vitamine B9 ou acide folique présentent toutes ces caractéristiques, sauf : (RJ)",["Son absorption au niveau du jéjunum proximal fait appel à un système de transport actif saturable","Son mécanisme d'absorption est le même que celui des antifoliques qui sont utilisés en chimiothérapie","Ses réserves hépatiques couvrent les besoins de 3 mois","Son absorption iléale est passive","Son système d'absorption est Na⁺-dépendant."],4,"Question « sauf » : la bonne réponse est l'intrus (la proposition qui ne convient pas)."]]};
+// ===== قاعدة البطاقات: c = [رقم, رقم المجلد, الوجه الأمامي, الخلفي] =====
+const FC={"f":[[1,null,"M","Physiologie digestive — Tests d'évaluation"],[2,1,"M","CT Test : phase bilio-pancréatique"],[3,1,"M","CT Complément : test d'évaluation Série 1"],[4,1,"M","Évaluation 2ème année — Physiologie digestive (phase I et II)"],[5,1,"M","C-T Test d'évaluation : Phase intestinale et colique – Défécation"]],"c":[]};
+
+// ===== أدوات عامة =====
+const $ = s => document.querySelector(s);   // اختصار: $('#body') يجلب العنصر الذي id=body
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/\n/g,'<br>'); // يمنع كسر HTML + يحوّل الأسطر
+const ls = {                                 // تخزين آمن في المتصفح (قد يفشل في بعض الحالات)
+  get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, // قراءة: ls.get('theme','sable')
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }                                    // كتابة: ls.set('theme','nuit')
+};
+const svg = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`; // قالب الأيقونة
+const IC = {                                 // الأيقونات — هنا يمكنك إضافة المزيد...
+  back: svg('<path d="M15 18l-6-6 6-6"/>'), chev: svg('<path d="M9 18l6-6-6-6"/>'),
+  trash: svg('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/>'),
+  pin: svg('<path d="M9 3h6l-1 6 3 3H7l3-3-1-6zM12 12v9"/>'),
+  warn: svg('<path d="M12 3L2 20h20L12 3zM12 10v4M12 17v.5"/>'),
+  qcm: svg('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 9l2 2 3-3M8 15h8"/>'),
+  cards: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 012-2h10"/>'),
+  eye: svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')
+};
+
+// ===== الثيمات =====
+const THEMES = [['sable','Sable','#d97706'],['ocean','Océan','#2f80d6'],['foret','Forêt','#2fa862'],['rose','Rose','#ec4899'],['violet','Violet','#8b5cf6'],['nuit','Nuit','#14110e']]; // [الرمز، الاسم، لون الدائرة]
+let theme = ls.get('ctdig-theme','sable');    // الثيم المحفوظ
+function applyTheme(){
+  if(!THEMES.some(t => t[0]===theme)) theme='sable';            // حماية من قيمة غير معروفة
+  document.documentElement.dataset.t = theme;                   // يفعّل متغيرات CSS الخاصة بالثيم
+  $('#thm').textContent = '🎨 ' + THEMES.find(t => t[0]===theme)[1]; // اسم الثيم على الزر
+  $('#menu').innerHTML = THEMES.map(t => `<button data-th="${t[0]}"><span class="dot" style="background:${t[2]}"></span>${t[1]}</button>`).join('');
+}
+
+// ===== الحالة =====
+let kind = 'q';                              // q = QCM ، c = بطاقات
+let path = [];                               // مسار المجلدات المفتوحة (أرقام)
+let S = null;                                // جلسة المراجعة الجارية (null = نعرض قائمة المجلدات)
+const D = () => kind==='q' ? {F:DB.f, I:DB.q} : {F:FC.f, I:FC.c};          // بيانات الوضع الحالي
+const kids = (F,id) => F.filter(f => f[1]===id);                           // أبناء مجلد (null = الجذر)
+const desc = (F,id) => [id, ...kids(F,id).flatMap(k => desc(F,k[0]))];     // المجلد وكل أحفاده
+const total = id => { const {F,I}=D(), s=new Set(desc(F,id)); return I.filter(x => s.has(x[1])).length; }; // عدد العناصر داخل مجلد
+const direct = id => D().I.filter(x => x[1]===id).length;                  // العناصر المباشرة فقط
+const nameOf = id => (D().F.find(f => f[0]===id)||[])[3] || '';            // اسم مجلد
+const errs = () => ls.get('ctdig-err',[]).filter(id => DB.q.some(x => x[0]===id)); // أرقام الأسئلة الخاطئة (الموجودة فقط)
+const pins = () => ls.get('ctdig-pin',[]);                                  // المجلدات المثبّتة
+const L = n => String.fromCharCode(65+n);                                  // 0→A , 1→B ...
+
+// ===== رسم قائمة المجلدات =====
+function listHTML(){
+  const {F,I} = D(), cur = path.length ? path[path.length-1] : null, u = kind==='q' ? 'Q' : 'C';
+  if(!I.length && !F.length) return `<div class="empty">📭 القاعدة فارغة.<br>أضف دروساً عبر أداة الدمج.</div>`;
+  let h = '';
+  if(kind==='q' && cur===null){               // بطاقة «Mes erreurs» في الجذر فقط
+    const n = errs().length;
+    h += `<div class="row"><button class="fd err" data-act="errs">${IC.warn}<span class="nm">Mes erreurs</span><span class="pill">${n} Q ${IC.chev}</span></button><button class="act red" data-act="clr">${IC.trash}</button></div>`;
+  }
+  const subs = kids(F,cur), P = pins();
+  if(cur!==null && subs.length){              // داخل مجلد له أبناء: خيارات المراجعة الشاملة
+    if(direct(cur)) h += `<div class="row"><button class="fd" data-act="own"><span class="nm">⭐ Ce dossier seul</span><span class="pill">${direct(cur)} ${u} ${IC.chev}</span></button></div>`;
+    h += `<div class="row"><button class="fd" data-act="all"><span class="nm">▶ Tout réviser</span><span class="pill">${total(cur)} ${u} ${IC.chev}</span></button></div>`;
+  }
+  subs.map((f,i) => [f,i]).sort((a,b) => (P.includes(kind+':'+b[0][0]) - P.includes(kind+':'+a[0][0])) || a[1]-b[1]).forEach(([f]) => { // المثبّتة أولاً
+    const on = P.includes(kind+':'+f[0]);
+    h += `<div class="row"><button class="fd" data-open="${f[0]}"><span class="nm">${esc(f[3])}</span><span class="pill">${total(f[0])} ${u} ${IC.chev}</span></button><button class="act ${on?'on':''}" data-pin="${f[0]}">${on ? IC.pin.replace('fill="none"','fill="currentColor"') : IC.pin}</button></div>`;
+  });
+  return h || `<div class="empty">Dossier vide.</div>`;
+}
+
+// ===== رسم شاشة المراجعة =====
+function studyHTML(){
+  const x = S.items[S.i], st = S.st[S.i] || (S.st[S.i] = {sel:[], rev:false}), n = S.items.length;
+  let h = `<div class="crumb">${esc(S.crumb)}</div><div class="prog"><span>${S.i+1} / ${n}</span><div class="bar2"><i style="width:${(S.i+1)/n*100}%"></i></div></div>`;
+  if(kind==='q'){
+    const ans = [].concat(x[4]);              // الجواب قد يكون رقماً أو قائمة
+    h += `<div class="q">${esc(x[2])}</div>${ans.length>1 ? '<div class="hint">Plusieurs réponses possibles</div>' : ''}`;
+    h += x[3].map((t,j) => {
+      let c = 'op';
+      if(st.rev){ if(ans.includes(j)) c += ' ok'; else if(st.sel.includes(j)) c += ' ko'; } else if(st.sel.includes(j)) c += ' sel'; // ألوان النتيجة
+      return `<button class="${c}" data-o="${j}"><span class="lt">${L(j)}</span><span>${esc(t)}</span></button>`;
+    }).join('');
+    if(st.rev && x[5]) h += `<div class="exp">💡 ${esc(x[5])}</div>`;
+  } else {
+    h += `<div class="fc">${esc(x[2])}</div>` + (st.rev ? `<div class="fc back">${esc(x[3])}</div>` : '');
+  }
+  if(!st.rev) h += `<button class="rev" data-act="rev">${IC.eye} Voir la réponse</button>`;
+  return h;
+}
+
+// ===== الرسم العام =====
+function render(top){
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.k===kind)); // التبويب النشط
+  $('#ttl').textContent = S ? S.name : (path.length ? nameOf(path[path.length-1]) : 'Choisir un dossier'); // العنوان
+  $('#back').style.visibility = (S || path.length) ? 'visible' : 'hidden';                                  // زر الرجوع
+  $('#bar').hidden = !S;                                                                                    // شريط السابق/التالي
+  if(S){ $('#pv').disabled = S.i===0; $('#nx').textContent = S.i===S.items.length-1 ? 'Terminer' : 'Suivant ›'; }
+  $('#body').innerHTML = S ? studyHTML() : listHTML();
+  if(top) window.scrollTo(0,0);               // العودة لأعلى الصفحة عند تغيير الشاشة
+}
+
+// ===== بدء المراجعة =====
+function study(ids, name, leaf){
+  const {I} = D(), s = new Set(ids), items = I.filter(x => s.has(x[1]));
+  if(!items.length) return;
+  S = {items, i:0, name, st:{}, leaf:!!leaf, crumb: path.map(nameOf).join(' › ')}; // leaf: مجلد بلا أبناء (نُخرجه من المسار عند الخروج)
+  render(true);
+}
+function studyErrors(){
+  const e = errs(), items = DB.q.filter(x => e.includes(x[0]));
+  if(!items.length) return;
+  S = {items, i:0, name:'Mes erreurs', st:{}, crumb:'Révision des erreurs'};
+  render(true);
+}
+function go(d){                               // تنقّل: +1 التالي ، -1 السابق
+  const j = S.i + d;
+  if(j >= S.items.length){ if(S.leaf) path.pop(); S = null; return render(true); } // انتهت المراجعة
+  if(j < 0) return;
+  S.i = j; render(true);
+}
+function reveal(){
+  const x = S.items[S.i], st = S.st[S.i]; st.rev = true;
+  if(kind==='q' && st.sel.length){            // تسجيل الأخطاء/إزالتها
+    const ans = [].concat(x[4]), good = ans.length===st.sel.length && ans.every(a => st.sel.includes(a));
+    let e = ls.get('ctdig-err',[]).filter(id => id!==x[0]); if(!good) e.push(x[0]); ls.set('ctdig-err', e);
+  }
+  render();
+}
+
+// ===== الأحداث =====
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if(!t) return;
+  if(!t.closest('#menu') && t.id!=='thm') $('#menu').classList.remove('on'); // إغلاق القائمة
+  if(t.dataset.k){ kind = t.dataset.k; path = []; S = null; render(true); }   // تبديل QCM/Cartes
+  else if(t.id==='thm') $('#menu').classList.toggle('on');                    // فتح قائمة الثيمات
+  else if(t.dataset.th){ theme = t.dataset.th; ls.set('ctdig-theme',theme); applyTheme(); $('#menu').classList.remove('on'); }
+  else if(t.id==='back'){ if(S){ if(S.leaf) path.pop(); S = null; } else path.pop(); render(true); }    // رجوع
+  else if(t.id==='pv') go(-1);
+  else if(t.id==='nx') go(1);
+  else if(t.dataset.open){                    // فتح مجلد: له أبناء → ندخله ، وإلا نبدأ المراجعة
+    const id = +t.dataset.open, {F} = D();
+    if(kids(F,id).length){ path.push(id); render(true); }
+    else { path.push(id); study([id], nameOf(id), true); }
+  }
+  else if(t.dataset.pin){                     // تثبيت/إلغاء تثبيت
+    const k = kind+':'+t.dataset.pin, P = pins(), i = P.indexOf(k); i<0 ? P.push(k) : P.splice(i,1); ls.set('ctdig-pin',P); render();
+  }
+  else if(t.dataset.act==='errs') studyErrors();
+  else if(t.dataset.act==='clr'){ if(errs().length && confirm('Effacer toutes les erreurs ?')){ ls.set('ctdig-err',[]); render(); } }
+  else if(t.dataset.act==='own'){ const c = path[path.length-1]; study([c], nameOf(c)); }
+  else if(t.dataset.act==='all'){ const c = path[path.length-1]; study(desc(D().F,c), nameOf(c)); }
+  else if(t.dataset.act==='rev') reveal();
+  else if(t.dataset.o!==undefined && S && kind==='q'){ // اختيار جواب
+    const st = S.st[S.i], j = +t.dataset.o, multi = [].concat(S.items[S.i][4]).length>1;
+    if(st.rev) return;
+    if(multi){ st.sel = st.sel.includes(j) ? st.sel.filter(v => v!==j) : st.sel.concat(j); render(); } // متعدد: تبديل ثم «Voir la réponse»
+    else { st.sel = [j]; reveal(); }                                                                  // واحد: كشف فوري
+  }
+});
+$('#tq').innerHTML = IC.qcm + ' QCM';        // نص التبويبين
+$('#tc').innerHTML = IC.cards + ' Cartes';
+$('#back').innerHTML = IC.back;              // أيقونة الرجوع
+applyTheme(); render();                      // التشغيل الأول
+// هنا يمكنك إضافة المزيد من الدوال (JavaScript)
+</script>
+</body>
+</html>
