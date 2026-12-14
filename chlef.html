@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<!-- // مستند HTML5 -->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<!-- // يجعل الصفحة مناسبة لشاشة الهاتف -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QCM UEI 01 - 3ème année Médecine</title>
+<style>
+/* // ===== الجزء 1: التنسيق (CSS) ===== */
+/* // الألوان في متغيرات: غيّر اللون هنا فيتغير في كل الصفحة */
+:root{--main:#1d4ed8;--ok:#16a34a;--bad:#dc2626;--bg:#f1f5f9}
+/* // مثال: box-sizing يجعل العرض يشمل الحواف */
+*{box-sizing:border-box}
+/* // خلفية الصفحة والخط */
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#0f172a}
+/* // الحاوية الرئيسية في الوسط */
+.box{max-width:700px;margin:0 auto;padding:14px}
+/* // العنوان العلوي */
+h1{font-size:18px;text-align:center;color:var(--main);margin:6px 0}
+/* // شريط التقدم الخارجي ثم الداخلي */
+.bar{height:8px;background:#cbd5e1;border-radius:6px;overflow:hidden}
+.bar div{height:100%;width:0;background:var(--main);transition:width .3s}
+/* // بطاقة السؤال */
+.card{background:#fff;border-radius:12px;padding:14px;margin-top:12px;box-shadow:0 2px 6px #0002}
+/* // نص الحالة السريرية (يظهر فوق السؤال) */
+.ctx{background:#eff6ff;border-left:4px solid var(--main);padding:8px;font-size:14px;margin-bottom:10px;white-space:pre-line}
+/* // نص السؤال: pre-line لإظهار الأسطر الجديدة \n */
+.q{font-weight:bold;white-space:pre-line;margin-bottom:10px}
+/* // زر الخيار */
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #cbd5e1;border-radius:10px;padding:10px;margin:6px 0;font-size:15px;cursor:pointer}
+/* // الخيار المختار (أزرق فقط، بدون تظليل صح/خطأ) */
+.opt.sel{border-color:var(--main);background:#dbeafe}
+/* // بعد عرض النتيجة: أخضر للصحيح وأحمر لخطئك */
+.opt.ok{border-color:var(--ok);background:#dcfce7}
+.opt.bad{border-color:var(--bad);background:#fee2e2}
+/* // صف أزرار التنقل */
+.nav{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;padding:12px;border:0;border-radius:10px;background:var(--main);color:#fff;font-size:15px;cursor:pointer}
+.btn.g{background:#64748b}
+.btn.r{background:var(--ok)}
+.btn:disabled{opacity:.4}
+/* // صندوق النتيجة */
+.res{text-align:center;font-size:20px;font-weight:bold;margin-top:12px;color:var(--main)}
+/* // هنا يمكنك إضافة المزيد من أكواد التنسيق... */
+</style>
+</head>
+<body>
+<!-- // ===== الجزء 2: هيكل الصفحة (HTML) ===== -->
+<div class="box">
+  <h1>UEI 01 — 3ème année Médecine 2025/2026</h1>
+  <!-- // شريط التقدم -->
+  <div class="bar"><div id="prog"></div></div>
+  <!-- // رقم السؤال الحالي -->
+  <div id="count" style="text-align:center;font-size:13px;margin-top:4px"></div>
+  <!-- // مكان رسم السؤال (يملؤه JavaScript) -->
+  <div id="card" class="card"></div>
+  <!-- // مكان النتيجة -->
+  <div id="res" class="res"></div>
+  <!-- // أزرار: رجوع / التالي / عرض النتيجة -->
+  <div class="nav">
+    <button class="btn g" id="back">← Retour</button>
+    <button class="btn" id="next">Suivant →</button>
+    <button class="btn r" id="show">Afficher le résultat</button>
+  </div>
+  <!-- // هنا يمكنك إضافة المزيد من العناصر... -->
+</div>
+
+<script>
+// ===== الجزء 3: البيانات =====
+// // نصوص الحالات السريرية، نكتبها مرة واحدة ونشير إليها بمفتاح
+const C = {
+  c1:"Un patient n'ayant pas de facteurs de risques cardiovasculaires connus, présente : arc cornéen, xanthélasmas et xanthomes tendineux. Analyse : sérum clair, cholestérol total 4,4 g/L, C-HDL 0,42 g/L, TG 1,3 g/L, augmentation de la fraction β-lipoprotéine.",
+  c2:"Cas clinique 01 : Un ancien agriculteur de 70 ans, diabétique, hypertendu sous traitement mais non suivi, fumeur (1/2 paquet/jour depuis l'âge de 20 ans), hospitalisé en urgence pour douleur majeure et impotence fonctionnelle du membre inférieur gauche d'apparition spontanée. Poids : 95 Kg, Taille : 170 cm, Tour de taille : 90 cm.\n\nExamen : jambe gauche pâle, froide, déficit sensitif et moteur du pied ; pouls périphériques tous perçus à droite ; à gauche pouls poplité et de cheville non perçus ; TA 170/90 mmHg aux deux bras ; rythme rapide régulier sans souffle ; pas de souffle sur les foyers artériels ; auscultation pulmonaire normale. PAS cheville droite 80 mmHg, pédieux 110 mmHg ; à gauche PAS cheville et pédieux imprenable.",
+  c3:"Cas clinique 02 : Mr P., 23 ans, sportif de 75 kg, douleur thoracique. ATCD : souffle dans l'enfance, tabagisme actif 3 cig/jour, petite angine il y a deux semaines. Cette nuit, douleur thoracique très intense ; il ne veut pas s'allonger ni qu'on le touche. TA 110/70, FC 60 bpm. Auscultation pulmonaire normale. Bruit surajouté inconstant, systolo-diastolique et râpeux.",
+  c4:"Cas clinique 02 (suite) : Le patient a été traité et libéré ; le lendemain évacué en urgence, il présente des troubles de la conscience, PAM à 42 mmHg, pouls non perçus, turgescence importante des jugulaires."
+};
+// // الصيغة: [نص السؤال, [الخيارات A..E], رقم الجواب الصحيح (0=A,1=B...), مفتاح الحالة اختياري]
+// // مثال: ["سؤال",["a","b","c","d","e"],3] يعني الجواب الصحيح D
+const Q = [
+["Un biomarqueur correspond à tous les critères suivants sauf un, lequel ?",["Sensible et spécifique.","Fiable.","Facilement accessible dans un liquide biologique.","Exclusivement de nature protéique.","Rapide et peu onéreux."],3],
+["Concernant les valeurs de références, quelle proposition est juste ?",["Ce sont les seules limites utilisées pour la prise d'une décision médicale.","Elles incluent généralement 97 % des valeurs rencontrés chez une population supposée saine.","Elles permettent de discriminer de façon très précise entre une population saine et une population malade.","Pour une marque donnée, elles sont invariables quel que soit la méthode de dosage utilisée.","Elles varient pour certains marqueurs biologiques en fonction du rythme nycthéméral."],4],
+["Concernant le déroulement de l'étape pré-analytique, quelle proposition est juste ?",["La prescription des analyses biochimiques peut être effectuée par le médecin et par l'infirmier.","Tous les prélèvements doivent se faire après un jeûne strict de 12H.","L'EDTA convient à la plupart des analyses biochimiques.","La mention des renseignements cliniques par le prescripteur, sur le formulaire de demande d'examen est indispensable.","La plupart des examens biochimiques doivent être réalisés sur le sérum."],3],
+["À propos des erreurs de l'analyse biochimique, quelle proposition est exacte ?",["Le prélèvement sur oxalate ou EDTA entraine une surestimation du calcium.","Une agitation énergétique est indispensable pour homogénéiser les prélèvements sur anticoagulant.","L'hémolyse peut être une source d'erreurs analytiques par relargage de composé à forte concentration érythrocytaire par rapport au plasma.","Les deux tiers des erreurs de l'analyse biochimique surviennent dans la phase post analytique.","L'aspect du sérum n'affecte en aucun cas les résultats de l'analyse biochimique."],2],
+["Parmi les composés suivants, lequel n'est pas considéré comme un biomarqueur de la peroxydation lipidique ?",["Oxystérols.","Isoprostanes.","LDL oxydées.","Age.","Aldéhydes."],3],
+["Concernant le glutathion peroxydase, quelle proposition est juste :",["C'est une enzyme tétramérique à Zinc.","Elle réduit l'oxygène singulier en eau oxygénée.","Elle utilise le glutathion comme agent réducteur.","Son activité est proportionnelle à la concentration de la vitamine C.","C'est une isoenzyme de la glutathion réductase."],2],
+["Concernant la troponine, quelle proposition est fausse ?",["Sont des protéines qui interviennent dans la régulation de la contraction musculaire.","La C-Tn possède deux résidus de cystéines qui peuvent former un pont disulfure et peut être libérée sous réduite ou oxydée.","Elle augmente 3 à 12 heure après un IDM, pic vers 24 heure, retour à la normale vers 5-14ème jour.","Dans les SCA, C-Tn est la forme majeur libérée sous forme binaire « C-TnI, C-TnC »","La troponine existe sous deux formes : libre (80%) et forme liée aux protéines contractiles."],4],
+["Concernant les peptides natriurétiques, quelle proposition est exacte ?",["Le BNP est un peptide natriurétique d'origine endothéliale.","Le dosage sanguin du NT–pro BNP est plus utilisé en pratique que le dosage du BNP à cause de sa demi vie plus longue.","Le BNP exerce des effets diurétiques, natriurétique et vasoconstricteurs et compense donc les conséquences de l'insuffisance cardiaque.","Le taux de BNP et NT-pro BNP varient en fonction de l'âge, du sexe, de l'IMC, de l'activité physique et de la fonction hépatique.","Le dosage de BNP et du NT-pro BNP possède un intérêt diagnostic mais pas un intérêt pronostic dans l'insuffisance cardiaque."],1],
+["Il s'agit de quel type d'hyperlipidémie :",["I","IIa","IIb","III","IV"],1,"c1"],
+["En appliquant la formule de Friedwald, le taux de C-LDL de ce patient sera :",["1,22 g/L","2,68 g/L","3,52 g/L","3,72 g/L","4,05 g/L"],3,"c1"],
+["Concernant la tomodensitométrie (TDM) : (proposition fausse)",["Le tube Rx tourne autour du patient immobile sur table fixe de façon spiralé.","Le tube a Rx tourne autour du patient au même temps que les détecteurs pendant plusieurs secondes.","Le tube a Rx possède une forte capacité de production de Rx.","La TDM possède plusieurs rangées de détecteurs.","La table qui porte le patient est radio transparente."],0],
+["Concernant le fonctionnement de la TDM : (proposition fausse)",["Le principe de la TDM est basée sur atténuation des RX à travers les tissus.","La TDM mesure avec précision la densité de chaque élément dans le plan de coupe.","La TDM localise avec précision chaque élément dans les trois plans de l'espace.","La TDM un fort champ magnétique.","La TDM utilise de forts logiciels pour reconstruire des images."],3],
+["Principe de base de l'ultrasonographie : (proposition fausse)",["Ondes acoustiques basses fréquences explorent mieux les tissus dans la profondeur.","Les ultra sondes haute fréquences possèdent une bonne résolution.","L'échographie émet des ondes électromagnétiques nocive pour le personnel.","La sonde utilisée émet et récit les ultrasons","Les ultrasons présentent une atténuation au fur et à mesure qu'elle pénètre dans les tissus."],2],
+["La psychologie est :",["L'étude du fonctionnement comportemental, émotionnel, des pensées et les réactions de l'individu.","L'étude du fonctionnement psychiatrique de l'individu.","L'étude de l'homme normal dans sa globalité.","Est une sous discipline de la psychiatrie.","Toutes ces réponses sont fausses."],0],
+["L'objectif principal de l'examen psychologique est :",["Juger moralement le patient.","Diagnostiquer uniquement les troubles graves.","Comprendre le fonctionnement mental et émotionnel du patient.","Faire un diagnostic différentiel de maladies somatiques.","Déterminer l'aptitude physique au travail."],2],
+["Quel est le rôle de l'anxiété dans la perception de la douleur ?",["Elle n'a aucun effet sur la douleur.","Elle diminue la perception de la douleur.","Elle transforme la douleur en une sensation agréable.","Elle peut augmenter la perception de la douleur.","Toutes ces réponses sont fausses."],3],
+["Le médecin doit :\n1. Consacrer le plus grand soin à l'élaboration du diagnostic.\n2. Se contenter de sa formation initiale.\n3. Eviter de faire courir ainsi à son patient un risque injustifié.\n4. Proposer aux patients des traitements dont l'efficacité n'est qu'insuffisamment prouvée.\n5. Donner des soins consciencieux, attentifs.",["1+2+3","2+3+4","1+4+5","3+4+5","1+3+5"],4],
+["Parmi ces propositions ; quelle est l'attitude pratique dans la relation médecin malade :",["Le patient doit avoir le sentiment de ne pas se faire comprendre.","Le médecin doit établir une relation dans le respect de la personnalité, de la culture et des croyances du patient.","Le patient doit avoir le sentiment d'être incité à ne pas s'exprimer davantage.","Le médecin n'est pas obligé de faire preuve qu'il a écouté et compris ce que le patient a rapporté.","Toutes ces réponses sont justes."],1],
+["Lors de l'annonce d'un diagnostic grave, les conditions comprennent. (proposition fausse)",["Un cadre calme.","L'annonce est rapide, sans aucune préparation.","Les mots sont simples et adaptés au patient.","L'information est interactive.","Toutes ces questions sont fausses."],1],
+["Les signes fonctionnels sont :\n1. Les signes rapportés par le malade.\n2. Les signes retrouvés lors de l'examen clinique.\n3. Ils sont très subjectifs et doivent être objectivés par l'examen physique et les examens complémentaires.\n4. La douleur est un signe fonctionnel mais peut être physique.\n5. Toutes les réponses sont justes.",["1+2","1+2+3","1+2+4","5","2+3+4"],3],
+["La démarche clinique comporte :\n1. Un temps diagnostique.\n2. Un temps pronostique.\n3. Un temps thérapeutique.\n4. Un temps relationnel.\n5. Toutes les réponses sont justes.",["1+2","1+2+3","1+2+4","3+4","5"],4],
+["A propos de l'observation médicale : (proposition fausse)",["Un document médico-légal.","Est un acte de collecte des données de patient.","Est un acte d'analyse systémique des données de patient.","L'interrogatoire est l'étape clé.","Les cas similaires font partie des antécédents familiaux."],4],
+["Dans l'auscultation cardiaque : (proposition fausse)",["Le B1 et le B2 correspondent à des bruits physiologiques.","Le B3 est toujours pathologique traduisant une surcharge volumique de ventricule gauche.","Le B4 est toujours pathologique témoignant d'une altération de la compliance ventriculaire gauche","Le claquement d'ouverture de la mitrale fait partie de la triade de Durozier.","Un dédoublement de B2 peut être physiologique."],1],
+["L'index cardiaque augmente avec : (proposition fausse)",["L'âge.","L'exercice physique.","Les repas.","L'hyperthermie.","La position debout."],0],
+["Quel symptôme -signe fonctionnel- traduit le mieux une congestion systémique dans l'ICC (Insuffisance cardiaque chronique) ?",["Orthopnée.","Râles crépitants bilatéraux.","Hépatalgie d'effort.","Tachycardie sinusale.","Asthénie."],2],
+["Lors de l'auscultation d'un patient insuffisant cardiaque, la présence d'un galop B3 indique généralement :",["Une contraction trop forte de l'oreillette gauche.","Une diminution du volume télédiastolique du ventricule.","Un remplissage rapide du ventricule en surcharge volumique.","Un souffle systolique fonctionnel.","Un rythme irrégulier d'origine auriculaire."],2],
+["Parmi les signes physiques suivants, lequel est le plus évocateur d'un bas débit périphérique dans l'insuffisance cardiaque aigue ?",["Turgescence jugulaire persistante.","Extrémités froides et moites.","Hépatomégalie douloureuse.","Râles crépitants bilatéraux aux bases.","Reflux hépato-jugulaire positif."],1],
+["Le choc cardiogénique se différencie du choc hypovolémique par :",["Une PVC élevée ou normale.","Une précharge diminuée.","Une pression artérielle souvent normale.","Une absence totale de congestion pulmonaire.","Une veine cave inferieur collabée."],0],
+["Au cours de l'œdème aigue du poumon, nous retrouvons :\n1. Une vomique\n2. Une expectoration mousseuse aérée.\n3. Une expectoration purulente.\n4. Une expectoration transparente.\n5. Une expectoration muco-purulente.",["5","1","3+5","3","2+4"],4],
+["Concernant l'auscultation cardiaque dans l'insuffisance mitrale :\n1. Le souffle est holosystolique, maximal au foyer mitral.\n2. Le bruit de galop est témoin d'une insuffisance cardiaque.\n3. Un roulement diastolique pulmonaire est fréquemment retrouvé.\n4. Un éclat du B2 au foyer pulmonaire est signe de gravité.\n5. Un souffle intense est témoin d'une insuffisance mitrale importante.",["1+2+4","3+4+5","1+2+3","2+3+4","2+3+5"],0],
+["Dans le rétrécissement aortique serré :\n1. Le rhumatisme articulaire aigu est l'étiologie la plus fréquente.\n2. Les symptômes peuvent précéder le caractère serré de la valvulopathie.\n3. Un B2 aboli est en faveur de RAo serré.\n4. Un souffle intense est témoin d'un RAo serré.\n5. Le diagnostic positif est posé par l'échocardiographie trans thoracique.",["1+2+3","1+3+5","2+3+4","3+4+5","2+3+5"],1],
+["Quelle affirmation est correcte concernant la forme clinique appelée « Phlegmatia coerulea dolens » ?",["C'est une forme bénigne qui ne nécessite pas de traitement urgent.","Elle se manifeste par un membre chaud et rouge.","Elle est due à une compression artérielle secondaire à un œdème important.","Elle correspond à une simple thrombose veineuse superficielle.","Le traitement repose uniquement sur le repos au lit."],2],
+["À quoi correspond le signe clinique décrit comme le « pouls grimpant de Mahler » ?",["Une tachycardie progressive en escalier dissociée de la température.","Une douleur pulsatile ressentie dans le mollet à la marche.","Une disparition du pouls pédieux lors de la dorsiflexion.","Une augmentation brutale de la tension artérielle.","Une bradycardie paradoxale."],0],
+["Quel mécanisme physiopathologique explique principalement l'hypotension artérielle et le choc lors d'une embolie pulmonaire massive ?",["La défaillance du ventricule gauche par infarctus du myocarde.","La dilatation aiguë et la défaillance du ventricule droit.","L'hypoxémie sévère entraînant une vasodilatation généralisée.","Une hémorragie alvéolaire massive.","Une tamponnade péricardique."],1],
+["Parmi les réactions de l'athérogénèse, laquelle est fausse :",["Les lésions s'agrandissent et prennent l'allure de plaque fibromusculaire.","Remodelage de la plaque d'athérome.","Croissance de la plaque vers l'intérieur de l'artère.","Augmentation de la taille de la lumière artérielle.","Si la plaque continue à augmenter, le diamètre de la lumière artérielle diminue."],3],
+["La douleur thoracique du syndrome coronaire aigu ST+ est : (proposition fausse)",["Irradiations dorsale.","Rétrosternale.","Prolongée > 30min.","Résistante aux dérivés nitrés.","Le taux des troponines élevé."],0],
+["L'hyperhydratation intracellulaire (HIC) correspond à :\n1. Une hypoosmolalité plasmatique\n2. Une perte sodée massive\n3. Un bilan hydrique positif\n4. Un œdème généralisé\n5. Une hypernatrémie",["1+2","1+3","4+5","2+3","1+5"],1],
+["La soif en cas d'hypotension artérielle est :",["Un mécanisme de compensation rapide.","Stimulée directement par l'hyperthermie.","Déclenchée par l'hypoosmolalité sanguine.","Un mécanisme de compensation lente.","Stimulée principalement par ADH."],3],
+["Dans le choc hypovolémique, la baisse du débit cardiaque est principalement due à :",["Une diminution de la contractilité.","Une tachycardie excessive.","Une baisse de la précharge.","Une augmentation de la postcharge.","Une vasoplégie."],2],
+["A propos du signe de Stemmer :",["Est un œdème pitting de la face dorsale du pied.","Très spécifique d'un œdème veineux.","Pincer la peau à la base du 1er orteil (côté dorsal).","Pincer la peau à la face antérieure du mollet.","Est spécifique de lymphœdème."],4],
+["A propos des explorations cardiaques (proposition fausse)",["Les Troponines I et T sont spécifiques de cœur.","L'échocardiographie transoesophagienne (ETO) est utile pour étudier la partie inférieure du cœur.","L'Holter ECG est principalement indiqué dans les syndromes coronariens.","L'IRM cardiaque permet mieux d'étudier le myocarde.","La scintigraphie cardiaque permet d'évaluer la perfusion du myocarde."],2],
+["Lors de l'examen clinique respiratoire, la présence d'une matité franche à la percussion d'un hémithorax associée à une abolition du murmure vésiculaire évoque en premier lieu :",["Une pneumonie lobaire.","Un épanchement pleural liquidien.","Un pneumothorax.","Un emphysème.","Une atélectasie complète."],1],
+["Au cours d'une pneumonie lobaire franche, quels signes physiques locaux sont attendus ?",["Diminution des vibrations vocales, matité, silence auscultatoire.","Augmentation des vibrations vocales, tympanisme, souffle pleurétique.","Augmentation des vibrations vocales, matité, souffle tubaire, râles crépitants.","Diminution des vibrations vocales, clarté, respiration sifflante.","Normalité de l'examen physique."],2],
+["Parmi ces signes ou symptômes, quel est celui qui est primordial pour définir l'insuffisance respiratoire aiguë ?",["Toux","Douleur thoracique","Hypoxie.","Expectoration","Hypoxémie."],4],
+["Quelles affirmations concernant l'angle de Louis sont correctes ?\n1. Repérer l'apex du cœur.\n2. Permet de compter les côtes.\n3. Palper la rate.\n4. Identifier le 6ᵉ espace intercostal.\n5. Il correspond au niveau du 2ᵉ cartilage costal.",["2","2+4","4+5","1+2","2+5"],4],
+["La dyspnée de Kussmaul peut être le témoin :",["Une acidose respiratoire.","Une alcalose métabolique.","Une acidose métabolique.","Toutes les réponses sont justes.","Toutes les réponses sont fausses."],2],
+["L'hémoptysie :\n1. C'est du sang mêlé à des aliments.\n2. Quand elle est de moyenne abondance son volume est > 300 cc.\n3. Elle est toujours secondaire seulement à une maladie respiratoire.\n4. Parmi ses diagnostics différentiels il y a l'épistaxis.\n5. C'est du sang provenant des voies aériennes sous-glottiques.",["2","2+4","4+5","1+2","2+3"],2],
+["Quel médiateur est le plus responsable du bronchospasme dans l'anaphylaxie ?",["Noradrénaline.","Endothéline.","Leucotriènes.","Dopamine.","Cortisol."],2],
+["A propos de la fièvre : (proposition fausse)",["Une fièvre dite prolongée à partir de 14 j.","Une fièvre ondulante définie par des poussées thermiques à début et fin progressives alternant avec des rémissions thermiques complètes.","Une fièvre hectique est une fièvre prolongée à grandes oscillations.","Elle peut être dissociée par rapport au pouls dans typhoïde et méningococcémies.","Elle peut être d'origine centrale."],0],
+["Dans le choc septique, la vasodilatation est principalement due à :",["L'angiotensine II.","La noradrénaline.","Le monoxyde d'azote.","Histamine.","Le calcium intracellulaire."],2],
+["Le Kwashiorkor se caractérise principalement par :\n1. Une fonte musculaire isolée.\n2. Une carence protéique.\n3. Une carence calorique pure.\n4. Une hyperalbuminémie.\n5. Des Œdèmes.",["1+2","1+3","4+5","2+3","2+5"],4],
+["Selon l'énoncé à propos de notre patient :\n1. Une thrombose profonde de MI gauche est suspectée.\n2. Une ischémie de MI gauche est suspectée.\n3. Il a 02 facteurs de risque cardio-vasculaire.\n4. Il a un tabagisme à raison de 20 PA.\n5. Il présente un syndrome métabolique.",["1+2","1+2+3","1+2+4","1+2+5","2+3+4"],3,"c2"],
+["A propos du diagnostic syndromique du patient :\n1. Il présente une ischémie de MI gauche.\n2. MI inférieur droit présente AOMI sévère (IPS à droite : 0.47).\n3. MI inférieur droit présente AOMI modérée (IPS à droite : 0.64).\n4. Est une ischémie sous-poplitée.\n5. Est une urgence médico-chirurgicale.",["1+2+3","1+2+4","1+2+5","3+4+5","2+4+5"],2,"c2"],
+["Quels signes de gravité repérez-vous ?\n1. Veines aplaties\n2. Pâleur.\n3. Déficit neuro-sensitif\n4. Phlyctènes\n5. Absence de recoloration cutanée.",["1+2+3","1+2+4","1+2+5","3+4+5","2+4+5"],3,"c2"],
+["Quel examen allez-vous demander pour confirmer le diagnostic ?",["Echographie doppler des MI.","Angioscanner des MI.","IRM des jambes.","Échocardiographie.","Aucun."],4,"c2"],
+["Quel est le bruit surajouté noté à l'examen ?",["Bruit de galop.","Claquement d'ouverture de la mitrale.","Souffle de communication interventriculaire.","Frottement péricardique.","Souffle de communication interauriculaire."],3,"c3"],
+["Quel est le diagnostic le plus probable ?",["Syndrome coronarien.","Embolie pulmonaire.","Péricardite aiguë.","Dissection aortique.","Pneumopathie infectieuse."],2,"c3"],
+["Quel autre élément doit être cherché à l'examen clinique ? (proposition fausse)",["Position antalgique penchée en avant","Turgescence spontanée des jugulaires","Disparition de choc de pointe","Abolition du pouls fémoral","Reflux hépato-jugulaire"],3,"c3"],
+["Que craignez-vous ?",["Insuffisance cardiaque aigue.","Tamponnade cardiaque.","Choc hypovolémique.","Embolie pulmonaire massive.","Choc septique."],1,"c4"],
+["Que chercher vous à l'examen clinique ?",["Signes de congestion : râles crépitants, œdèmes des membres inférieurs et ascite.","Pouls paradoxal","Temps de recoloration cutanée allongé","Tachycardie importante","Porte d'entrée d'une infection"],1,"c4"]
+// هنا يمكنك إضافة المزيد من الأسئلة...
+];
+
+// ===== الجزء 4: المنطق (JavaScript) =====
+const L = ["A","B","C","D","E"];          // // حروف الخيارات
+let i = 0;                                // // رقم السؤال الحالي (يبدأ من 0)
+let ans = new Array(Q.length).fill(-1);   // // إجابات الطالب، -1 = لم يجب
+let rev = new Array(Q.length).fill(false); // // لكل سؤال: هل كُشفت نتيجته؟ (false = لا)
+const $ = id => document.getElementById(id); // // اختصار: $("card") = عنصر id="card"
+
+// // دالة رسم السؤال الحالي
+function render(){
+  const [t, opts, ok, c] = Q[i];                       // // تفكيك بيانات السؤال
+  $("count").textContent = "Question " + (i+1) + " / " + Q.length;   // // عرض الرقم
+  $("prog").style.width = ((i+1)/Q.length*100) + "%";   // // تعبئة شريط التقدم
+  let h = c ? '<div class="ctx">' + C[c] + '</div>' : ''; // // إن وُجدت حالة سريرية اعرضها
+  h += '<div class="q">' + (i+1) + ". " + t + '</div>';     // // نص السؤال
+  opts.forEach((o, k) => {                              // // مرور على كل خيار
+    let cls = "opt";                                    // // الصنف الافتراضي
+    if(rev[i]){                                         // // التظليل يظهر فقط لهذا السؤال بعد كشفه
+      if(k === ok) cls += " ok";                        // // الجواب الصحيح أخضر
+      else if(k === ans[i]) cls += " bad";              // // اختيارك الخاطئ أحمر
+    } else if(k === ans[i]) cls += " sel";              // // قبل النتيجة: الاختيار أزرق فقط
+    h += '<button class="'+cls+'" onclick="pick('+k+')">' + L[k] + ". " + o + '</button>';
+  });
+  $("card").innerHTML = h;                              // // ضع الـHTML في البطاقة
+  $("back").disabled = (i === 0);                       // // عطّل رجوع في أول سؤال
+  $("next").disabled = (i === Q.length-1);              // // عطّل التالي في آخر سؤال
+  $("show").style.display = rev[i] ? "none" : "block";  // // أخفِ زر النتيجة لهذا السؤال بعد كشفه
+  score();                                              // // حدّث النتيجة الكلية
+}
+
+// // عند اختيار إجابة (يمكن تغييرها قبل عرض النتيجة)
+function pick(k){
+  if(rev[i]) return;   // // بعد كشف نتيجة هذا السؤال لا يمكن تغيير إجابته
+  ans[i] = k;          // // احفظ الاختيار
+  render();            // // أعد الرسم
+}
+
+// // الأزرار: رجوع والتالي
+$("back").onclick = () => { if(i>0){ i--; render(); window.scrollTo(0,0);} };
+$("next").onclick = () => { if(i<Q.length-1){ i++; render(); window.scrollTo(0,0);} };
+
+// // دالة تحسب عدد الصحيح من الأسئلة المكشوفة فقط وتعرضه
+function score(){
+  let n = 0, m = 0;                                     // // n = الصحيح، m = عدد المكشوف
+  Q.forEach((q, k) => { if(rev[k]){ m++; if(ans[k] === q[2]) n++; } });
+  $("res").innerHTML = m ? "Score : " + n + " / " + m + (m === Q.length ? "<br>Note : " + (n*20/Q.length).toFixed(2) + " / 20" : "") : "";
+}
+
+// // زر عرض النتيجة: يكشف السؤال الحالي فقط
+$("show").onclick = () => {
+  rev[i] = true;   // // علّم هذا السؤال كمكشوف
+  render();        // // أعد الرسم فيظهر الأخضر/الأحمر لهذا السؤال وحده
+};
+
+render();  // // ابدأ بعرض السؤال الأول
+// هنا يمكنك إضافة المزيد من الدوال...
+</script>
+</body>
+</html>
