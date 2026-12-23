@@ -2,6 +2,12 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>/* الوضع التجريبي: ذاكرة مؤقتة بدل تخزين الجهاز، فقط عند #demo */
+if(/^#demo/.test(location.hash)){const m={};const f=(k,v)=>Object.defineProperty(m,k,{value:v});
+f("getItem",k=>k in m?m[k]:null);f("setItem",(k,v)=>{m[k]=String(v)});f("removeItem",k=>{delete m[k]});f("clear",()=>Object.keys(m).forEach(k=>delete m[k]));
+try{Object.defineProperty(window,"localStorage",{configurable:true,get:()=>m});window.VDEMO=window.localStorage===m}catch(e){}}
+</script>
+
 <title>Valeria</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000">
@@ -3607,13 +3613,68 @@ function fStudy(L, done) {
   let IP = null;
   const L = (a, f, e) => tr(a, f, e);
   const how = () => IOS ? L("اضغط زر المشاركة في سفاري، ثم «إضافة إلى الشاشة الرئيسية».", "Appuyez sur Partager dans Safari, puis « Sur l'écran d'accueil ».", "Tap Share in Safari, then “Add to Home Screen”.") : MAC ? L("في سفاري: من قائمة «ملف» اختر «إضافة إلى Dock».", "Dans Safari : Fichier ▸ Ajouter au Dock.", "In Safari: File ▸ Add to Dock.") : AND ? L("اضغط على ⋮ (القائمة) أعلى المتصفح، ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", "Appuyez sur ⋮ (menu) en haut, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».", "Tap ⋮ (menu) at the top, then “Install app” or “Add to Home screen”.") : L("في كروم أو إيدج: اضغط أيقونة التثبيت ⊕ في شريط العنوان (يمين الرابط)، أو من القائمة ⋮ اختر «تثبيت».", "Dans Chrome ou Edge : cliquez sur l'icône d'installation ⊕ dans la barre d'adresse, ou menu ⋮ ▸ Installer.", "In Chrome or Edge: click the install icon ⊕ in the address bar, or menu ⋮ ▸ Install.");
+  // دليل التثبيت المفصل لكل الأجهزة
+  const G = [
+    ["ios", ["🍎 آيفون وآيباد (Safari)", "🍎 iPhone et iPad (Safari)", "🍎 iPhone and iPad (Safari)"], [
+      ["افتح الموقع في متصفح Safari.", "Ouvrez le site dans Safari.", "Open the site in Safari."],
+      ["اضغط زر المشاركة (مربع يخرج منه سهم للأعلى). في iOS 26: اضغط أولًا على النقاط الثلاث ••• بجانب شريط العنوان ثم «مشاركة».", "Touchez Partager (carré avec flèche vers le haut). Sur iOS 26 : touchez d'abord ••• près de la barre d'adresse, puis « Partager ».", "Tap Share (square with an up arrow). On iOS 26: first tap ••• next to the address bar, then “Share”."],
+      ["مرّر القائمة للأسفل واختر «إضافة إلى الشاشة الرئيسية». إن لم تجدها اضغط «عرض المزيد» أو «تعديل الإجراءات» وأضفها.", "Faites défiler et choisissez « Sur l'écran d'accueil ». Si absent : « Afficher plus » ou « Modifier les actions ».", "Scroll down and choose “Add to Home Screen”. If missing, tap “View More” or “Edit Actions”."],
+      ["إن ظهر خيار «فتح كتطبيق ويب» فاتركه مفعّلًا، ثم اضغط «إضافة».", "Si « Ouvrir comme app web » apparaît, laissez-le activé, puis « Ajouter ».", "If “Open as Web App” appears, keep it on, then tap “Add”."],
+      ["ستجد أيقونة Valeria على الشاشة الرئيسية. افتح التطبيق منها.", "L'icône Valeria est sur l'écran d'accueil. Ouvrez l'app avec elle.", "The Valeria icon is on your Home Screen. Open the app from it."]]],
+    ["ios2", ["🧭 آيفون (Chrome أو Edge)", "🧭 iPhone (Chrome ou Edge)", "🧭 iPhone (Chrome or Edge)"], [
+      ["افتح الموقع ثم اضغط زر المشاركة (بجانب شريط العنوان أو داخل القائمة).", "Ouvrez le site puis touchez Partager (près de la barre d'adresse ou dans le menu).", "Open the site, then tap Share (by the address bar or in the menu)."],
+      ["اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».", "Choisissez « Sur l'écran d'accueil » puis « Ajouter ».", "Choose “Add to Home Screen”, then “Add”."],
+      ["إن لم يظهر الخيار انسخ الرابط وافتحه في Safari.", "Si l'option n'apparaît pas, copiez le lien et ouvrez-le dans Safari.", "If the option is missing, copy the link and open it in Safari."]]],
+    ["and", ["🤖 أندرويد (Chrome)", "🤖 Android (Chrome)", "🤖 Android (Chrome)"], [
+      ["افتح الموقع في Chrome وانتظر حتى يكتمل التحميل.", "Ouvrez le site dans Chrome et attendez la fin du chargement.", "Open the site in Chrome and let it load fully."],
+      ["اضغط النقاط الثلاث ⋮ أعلى الشاشة.", "Touchez ⋮ en haut de l'écran.", "Tap ⋮ at the top."],
+      ["اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» ثم «تثبيت».", "Choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil », puis « Installer ».", "Choose “Install app” or “Add to Home screen”, then “Install”."],
+      ["انتظر لحظات، ثم ابحث عن Valeria في الشاشة الرئيسية أو قائمة التطبيقات.", "Patientez, puis cherchez Valeria sur l'accueil ou dans la liste des apps.", "Wait a moment, then find Valeria on the Home screen or in the app list."]]],
+    ["sam", ["📱 Samsung Internet", "📱 Samsung Internet", "📱 Samsung Internet"], [
+      ["افتح الموقع واضغط القائمة ☰ أسفل الشاشة.", "Ouvrez le site et touchez le menu ☰ en bas.", "Open the site and tap the ☰ menu at the bottom."],
+      ["اختر «إضافة الصفحة إلى» ثم «الشاشة الرئيسية» وأكّد.", "« Ajouter la page à » puis « Écran d'accueil », et confirmez.", "“Add page to”, then “Home screen”, and confirm."]]],
+    ["oth", ["🌐 Firefox وOpera وEdge وهواوي (أندرويد)", "🌐 Firefox, Opera, Edge, Huawei (Android)", "🌐 Firefox, Opera, Edge, Huawei (Android)"], [
+      ["Firefox: القائمة ⋮ ثم «تثبيت» أو «إضافة إلى الشاشة الرئيسية».", "Firefox : menu ⋮ puis « Installer » ou « Ajouter à l'écran d'accueil ».", "Firefox: ⋮ menu, then “Install” or “Add to Home screen”."],
+      ["Edge: القائمة ☰ ثم «إضافة إلى الهاتف».", "Edge : menu ☰ puis « Ajouter au téléphone ».", "Edge: ☰ menu, then “Add to phone”."],
+      ["Opera ومتصفح هواوي: القائمة ثم «إضافة إلى الشاشة الرئيسية».", "Opera et Huawei : menu puis « Ajouter à l'écran d'accueil ».", "Opera and Huawei: menu, then “Add to Home screen”."]]],
+    ["win", ["💻 حاسوب Windows / Linux / Chromebook", "💻 PC Windows / Linux / Chromebook", "💻 Windows / Linux / Chromebook"], [
+      ["Chrome: أيقونة التثبيت في يمين شريط العنوان، أو ⋮ ◂ «البث والحفظ والمشاركة» ◂ «تثبيت الصفحة كتطبيق».", "Chrome : icône d'installation dans la barre d'adresse, ou ⋮ ▸ « Caster, enregistrer et partager » ▸ « Installer la page en tant qu'application ».", "Chrome: install icon in the address bar, or ⋮ ▸ “Cast, save, and share” ▸ “Install page as app”."],
+      ["Edge: ⋯ ◂ «التطبيقات» ◂ «تثبيت هذا الموقع كتطبيق».", "Edge : ⋯ ▸ « Applications » ▸ « Installer ce site en tant qu'application ».", "Edge: ⋯ ▸ “Apps” ▸ “Install this site as an app”."],
+      ["Firefox على Windows (الإصدارات الحديثة): زر تطبيقات الويب في شريط العنوان. إن لم يظهر استعمل Chrome أو Edge.", "Firefox sous Windows (versions récentes) : bouton des applications web dans la barre d'adresse, sinon Chrome ou Edge.", "Firefox on Windows (recent versions): web app button in the address bar, otherwise use Chrome or Edge."]]],
+    ["mac", ["🖥 ماك (Mac)", "🖥 Mac", "🖥 Mac"], [
+      ["Safari (macOS Sonoma أو أحدث): قائمة «ملف» ◂ «إضافة إلى Dock» ثم «إضافة».", "Safari (macOS Sonoma ou plus) : Fichier ▸ « Ajouter au Dock » puis « Ajouter ».", "Safari (macOS Sonoma or later): File ▸ “Add to Dock”, then “Add”."],
+      ["Chrome أو Edge: نفس خطوات الحاسوب أعلاه.", "Chrome ou Edge : mêmes étapes que sur PC.", "Chrome or Edge: same steps as on PC."]]],
+    ["help", ["❓ لم يظهر زر التثبيت؟", "❓ Pas d'option d'installation ?", "❓ No install option?"], [
+      ["إن فتحت الرابط من داخل تلغرام أو فيسبوك أو إنستغرام: انسخ الرابط وافتحه في Chrome (أندرويد) أو Safari (آيفون).", "Lien ouvert dans Telegram, Facebook ou Instagram : copiez-le et ouvrez-le dans Chrome (Android) ou Safari (iPhone).", "If opened inside Telegram, Facebook or Instagram: copy the link and open it in Chrome (Android) or Safari (iPhone)."],
+      ["لا تستعمل التصفح الخفي.", "N'utilisez pas la navigation privée.", "Don't use private/incognito mode."],
+      ["حدّث المتصفح والنظام، ثم أعد تحميل الصفحة.", "Mettez à jour le navigateur et le système, puis rechargez la page.", "Update your browser and system, then reload the page."],
+      ["ربما التطبيق مثبت من قبل: ابحث عن Valeria في تطبيقاتك.", "L'app est peut-être déjà installée : cherchez Valeria.", "It may already be installed: search your apps for Valeria."]]]
+  ];
+  function guide() {
+    if (document.querySelector(".ig")) return;
+    const i = S.lang || 0, ios = IOS && /crios|edgios|fxios/i.test(ua);
+    const cur = ios ? "ios2" : IOS ? "ios" : /samsungbrowser/i.test(ua) ? "sam" : AND ? /firefox|opr\/|edga|huawei/i.test(ua) ? "oth" : "and" : MAC || /mac os/i.test(ua) ? "mac" : "win";
+    const box = document.createElement("div");
+    box.className = "ig";
+    box.style.cssText = "max-height:60vh;overflow:auto;text-align:start;line-height:1.8;font-size:13px";
+    box.innerHTML = [...G].sort((a, b) => (b[0] == cur) - (a[0] == cur)).map(([k, t, st]) => `<details ${k == cur ? "open" : ""} style="border:1px solid var(--sk);border-radius:12px;padding:8px 10px;margin-bottom:8px"><summary style="font-weight:700;cursor:pointer">${t[i]}${k == cur ? " ✅ " + L("(جهازك)", "(votre appareil)", "(your device)") : ""}</summary><ol style="margin:8px 0 0;padding-inline-start:20px">${st.map((x) => "<li style='margin-bottom:6px'>" + x[i] + "</li>").join("")}</ol></details>`).join("");
+    const btns = [[L("إغلاق", "Fermer", "Close")], [L("📋 نسخ الرابط", "📋 Copier le lien", "📋 Copy link"), () => {
+      const u = location.href.split("#")[0];
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast(L("تم نسخ الرابط", "Lien copié", "Link copied")), () => prompt("", u));
+      return false;
+    }]];
+    if (IP) btns.push([L("⬇️ تثبيت الآن", "⬇️ Installer", "⬇️ Install now"), () => {
+      inst();
+    }]);
+    dlg(L("📲 طريقة تثبيت التطبيق", "📲 Comment installer l'app", "📲 How to install the app"), box, btns).style.zIndex = 70;
+  }
   function pill() {
     if (document.getElementById("ibtn")) return;
     const b = document.createElement("button");
     b.id = "ibtn";
     b.textContent = L("📲 ثبّت التطبيق", "📲 Installer l'app", "📲 Install app");
-    b.style.cssText = "position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:10px;z-index:60;padding:10px 16px;border-radius:99px;border:0;background:linear-gradient(90deg,var(--a2),var(--a1));color:var(--bt);box-shadow:0 6px 20px rgba(0,0,0,.4);font:inherit;font-size:13px;font-weight:700;cursor:pointer";
-    b.onclick = inst;
+    b.style.cssText = "position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:10px;z-index:60;padding:10px 16px;border-radius:99px;border:0;background:linear-gradient(90deg,var(--a2),var(--a1));color:var(--bt);box-shadow:0 6px 20px rgba(0,0,0,.4);font:inherit;font-size:13px;font-weight:700;cursor:pointer";
+    b.onclick = guide;
     document.body.append(b);
   }
   async function inst() {
@@ -3623,7 +3684,7 @@ function fStudy(L, done) {
       IP = null;
       const b = document.getElementById("ibtn");
       if (b) b.remove();
-    } else dlg(L("تثبيت التطبيق", "Installer l'application", "Install the app"), how(), [[L("حسنًا", "OK", "OK")]]);
+    } else guide();
   }
   function ask() {
     if (window.__ia || (+LS.ip || 0) >= 3) return;
@@ -5680,6 +5741,44 @@ if (LS.vw !== "1") {
 applyUpd();
 theme();
 if (wintered) go();
+</script>
+<!-- ===== الوضع التجريبي: شاشات التطبيق نفسها ببيانات وهمية، بدون سيرفر ===== -->
+<script>
+(function(){
+const CH="https://t.me/valeriaMedecine", tx=(a,f,e)=>[a,f,e][S.lang];
+if(!window.VDEMO){
+  const add=()=>{const g=document.querySelector("#app #go");if(!g||!document.querySelector("#app #c")||document.getElementById("dmBtn"))return;
+    const b=document.createElement("button");b.id="dmBtn";b.className="btn";b.type="button";b.style.marginTop="12px";b.textContent=tx("🎁 الوضع التجريبي","🎁 Mode d'essai","🎁 Demo mode");
+    b.onclick=()=>{location.hash="demo"+S.lang;location.reload()};g.after(b)};
+  new MutationObserver(add).observe(document.getElementById("app"),{childList:true,subtree:true});add();return;
+}
+const exit=()=>{history.replaceState(null,"",location.pathname+location.search);location.reload()};
+const fake=async(m,p)=>({rc:200,js:p=="/me"?{role:"s",fac:0,spec:1}:{same:true}});
+NET.call=fake;window.fRoute=fake;
+window.login=exit;
+window.fclick=i=>dlg(T(FAC[i]),specRows(i,{ok:()=>true,go:(o,r)=>{r.closest(".dlg").remove();pf=i;py=o.i;sections()}}),[[tx("إغلاق","Fermer","Close")]]);
+const items=s=>{
+  const L=(id,t,u,p)=>({id,k:"l",p:p||-1,t,u}), F=(id,t)=>({id,k:"f",p:-1,t});
+  if(s==6)return[{id:1,k:"n",t:tx("🎉 مرحباً بك في النسخة التجريبية","🎉 Bienvenue dans la démo","🎉 Welcome to the demo"),u:tx("اشترك من 100 إلى 150 دج للشهر: ","Abonnement de 100 à 150 DA par mois : ","Subscribe for 100 to 150 DZD a month: ")+CH}];
+  if(s==8)return[{id:1,k:"d",p:-1,t:tx("امتحان تجريبي","Examen d'essai","Sample exam"),u:String(Date.now()+12*864e5)}];
+  if(s==10)return[{id:1,k:"q",p:-1,t:tx("أين تحدث المبادلات الغازية في الرئة؟","Où se font les échanges gazeux pulmonaires ?","Where does lung gas exchange occur?"),o:[tx("الأسناخ","Les alvéoles","Alveoli"),tx("الرغامى","La trachée","Trachea"),tx("الحنجرة","Le larynx","Larynx")],a:[0],e:tx("جدار الأسناخ رقيق جداً ومحاط بالشعيرات.","La paroi alvéolaire est très fine et entourée de capillaires.","Alveolar walls are very thin and wrapped in capillaries.")}];
+  if(s==11)return[{id:1,k:"c",p:-1,t:tx("كم عدد حجرات القلب؟","Combien de cavités a le cœur ?","How many chambers has the heart?"),a:tx("أربع: أذينان وبطينان","Quatre : 2 oreillettes et 2 ventricules","Four: 2 atria and 2 ventricles")}];
+  const wk=["https://ar","https://fr","https://en"][S.lang]+".wikipedia.org";
+  return[F(1,tx("الوحدة الأولى","Unité 1","Unit 1")),F(2,tx("الوحدة الثانية","Unité 2","Unit 2")),
+    L(3,tx("موسوعة ويكيبيديا","Wikipédia","Wikipedia"),wk),L(4,"Khan Academy","https://www.khanacademy.org"),L(5,"OpenStax","https://openstax.org"),
+    L(6,tx("فيديوهات التشريح","Vidéos d'anatomie","Anatomy videos"),"https://www.youtube.com/results?search_query=anatomy",1),L(7,"MIT OpenCourseWare","https://ocw.mit.edu",1),
+    L(8,"PubMed","https://pubmed.ncbi.nlm.nih.gov",2),L(9,"TeachMeAnatomy","https://teachmeanatomy.info",2)];
+};
+for(let y=1;y<=3;y++)for(let s=0;s<12;s++)Object.defineProperty(LS,"d_f0y"+y+"s"+s,{configurable:true,enumerable:true,get:()=>JSON.stringify(items(s)),set(){}});
+SP=[1,2,3].map(y=>({i:y,f:0,n:"Médecine",y}));LS.specs=JSON.stringify(SP);
+S.lang=+location.hash.slice(5)||0;S.code="demo";S.fac=0;S.year=1;S.admin=false;S.name="";LS.exp=-1;view="home";
+const bar_=document.createElement("div");bar_.className="card";
+bar_.style.cssText="position:fixed;bottom:calc(8px + env(safe-area-inset-bottom,0px));left:8px;right:8px;max-width:var(--w);margin:auto;z-index:5;background:var(--b2);border-color:var(--a1);display:flex;align-items:center;gap:8px;font-size:12px";
+const paint=()=>{bar_.innerHTML="<b style='flex:1'>"+tx("نسخة تجريبية: الاشتراك 100 إلى 150 دج للشهر","Démo : abonnement 100 à 150 DA/mois","Demo: 100 to 150 DZD a month")+"</b><a class=btn style='width:auto;padding:9px 12px;font-size:13px;text-decoration:none' target=_blank rel=noopener href='"+CH+"'>"+tx("اشترك","S'abonner","Subscribe")+"</a><button class=mini>✕</button>";bar_.querySelector("button").onclick=exit};
+document.body.append(bar_);document.getElementById("app").style.paddingBottom="100px";
+new MutationObserver(paint).observe(document.getElementById("app"),{childList:true});
+paint();render();
+})();
 </script>
 </body>
 </html>
