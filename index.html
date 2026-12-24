@@ -5785,9 +5785,9 @@ paint();render();
 /* ===== ساحة الثلج ===== */
 (()=>{
 const URL_="https://ngeu-fed66-default-rtdb.europe-west1.firebasedatabase.app",W=1600,C=["#e53935","#1e88e5","#43a047","#6d4c41","#ec407a","#8e24aa","#fb8c00","#00acc1"],
-SLOTS=30,SPD=165,LAKE={x:1130,y:520,rx:270,ry:180},FIRE={x:520,y:1080},XT={x:800,y:790},
+SLOTS=4,ROOM=15,SID=Math.random().toString(36).slice(2,8),SPD=165,LAKE={x:1130,y:520,rx:270,ry:180},FIRE={x:520,y:1080},XT={x:800,y:790},
 EMO={"👋":"wave","💃":"dance","🎉":"jump","❤️":"love","😂":"laugh"};
-let D,d,uid,me,room,box,cv,g,run=0,pl={},users={},map={},msgs={},balls=[],off=[],timers=[],sent=0,key="",idle=0,hit=0,raf=0,last=0,goal=null,pop=null,v={x:0,y:0},cam={x:0,y:0},K={},puffs=[],steps=[],floats=[],mapKey="",
+let D,d,uid,me,room,box,cv,g,run=0,pl={},users={},msgs={},balls=[],off=[],timers=[],sent=0,key="",idle=0,hit=0,raf=0,last=0,goal=null,pop=null,v={x:0,y:0},cam={x:0,y:0},K={},puffs=[],steps=[],floats=[],
 ground=null,Z=1,DPR=1,VW=0,VH=0,chat=null,list=null,cbtn=null,unread=0,sbar=null,lastMsg=0;
 const L=(a,f,e)=>[a,f,e][S.lang||0],J=(k,x)=>{try{return JSON.parse(LS[k]||"")??x}catch(e){return x}},R=p=>D.ref(d,p),blk=()=>J("blk",[]),
 hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7),rnd=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)},
@@ -5835,13 +5835,13 @@ async function open(){
   D=await import("https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js");d=D.getDatabase(au.app,URL_);D.goOnline(d);
   if(S.admin&&Date.now()-(LS.snsync||0)>36e5){await sync();LS.snsync=Date.now()}
   const c=J("snu",null);
-  if(c&&Date.now()-c.t<864e5&&c.u[uid])users=c.u;
-  else{users=(await limit(D.get(R("users")))).val()||{};save()}
+  if(c&&c.u[uid])users={[uid]:c.u[uid]};
+  else{const u=(await limit(D.get(R("users/"+uid)))).val();users=u?{[uid]:u}:{};save()}
   me=users[uid];me?await join():choose();
  }catch(e){fail(e)}
 }
 function fail(e){if(!box)return;const c=e&&(e.code||e.message)||"";stop();box.textContent="";const p=el("div","sp",c=="timeout"?L("الساحة ممتلئة أو الاتصال ضعيف، حاول بعد قليل","Arène pleine ou connexion faible, réessaie","Arena full or weak connection, try again"):L("تعذر الدخول","Connexion impossible","Could not join"));p.append(el("small","",` (${c}) `),btn("✕",close));box.append(p)}
-function save(){const o=J("snu",{});LS.snu=JSON.stringify({t:o.t&&Date.now()-o.t<864e5?o.t:Date.now(),u:users})}
+function save(){LS.snu=JSON.stringify({u:users})}
 async function sync(){const{db,f}=await FBL,l=await f.getDocs(f.collection(db,"students")),o={},today=new Date().toISOString().slice(0,10);
  l.forEach(x=>{const s=x.data();if(!s.off&&!(s.end&&s.end<today&&s.role!="super"))o[x.id]=true});if(S.code)o[S.code.toUpperCase()]=true;await D.set(R("allow"),o)}
 
@@ -5852,19 +5852,27 @@ function choose(){box.textContent="";let a=me?me.a:0;const p=el("div","sp"),n=el
   btn(L("ادخل","Entrer","Enter"),async()=>{if(!n.value.trim())return n.focus();const x={n:n.value.trim(),a};try{await D.set(R("users/"+uid),x);me=users[uid]=x;save();await join()}catch(e){toast(e.code||"error")}},"go"),btn("✕",close));box.append(p)}
 
 async function join(){
- const b0=box,all=(await limit(D.get(R("rooms")))).val()||{};if(box!==b0||!box||run)return;let i=0;while(Object.keys(all["r"+i]||{}).length>=10)i++;room="r"+i;
+ const b0=box,all=(await limit(D.get(R("rooms")))).val()||{};if(box!==b0||!box||run)return;let i=0;while(Object.values(all["r"+i]||{}).reduce((n,u)=>n+Object.keys(u).length,0)>=ROOM)i++;room="r"+i;
  me={n:me.n,a:me.a,x:620+Math.random()*360|0,y:880+Math.random()*160|0,vx:0,vy:0};
- const mr=R("rooms/"+room+"/"+uid),mm=R("map/"+uid);D.onDisconnect(mr).remove();D.onDisconnect(mm).remove();run=1;ui();push();
- off.push(D.onValue(R("rooms/"+room),s=>{const o=s.val()||{};delete o[uid];for(const k in o){users[k]={n:o[k].n,a:o[k].a};const p=pl[k];o[k].r=[o[k].x,o[k].y,o[k].vx,o[k].vy]+"";if(p){o[k].th=p.th;o[k].dir=p.dir;if(p.r==o[k].r){o[k].x=p.x;o[k].y=p.y}}}pl=o}));
- off.push(D.onChildAdded(R("balls/"+room),s=>{const b=s.val();b.s=Date.now();balls.push(b);if(pl[b.f])pl[b.f].th=Date.now()+350}));
+ run=1;ui();
+ const mr=R("rooms/"+room+"/"+uid+"/"+SID);
+ off.push(D.onValue(R(".info/connected"),async s=>{if(!s.val())return;try{await D.onDisconnect(mr).remove();if(run)push(true)}catch(e){fail(e)}}));
+ off.push(D.onValue(R("rooms/"+room),s=>{const next={};
+  for(const[u,list_]of Object.entries(s.val()||{}))for(const[sid,o]of Object.entries(list_)){
+   if(u==uid&&sid==SID||!o||typeof o.x!="number"||!o.n)continue;
+   const k=u+"/"+sid,p=pl[k],r=[o.x,o.y,o.vx,o.vy]+"";users[k]={n:o.n,a:o.a};
+   if(p&&p.r==r){next[k]=p;continue}
+   next[k]={x:o.x,y:o.y,vx:o.vx,vy:o.vy,r,ox:p?p.x+p.ox-o.x:0,oy:p?p.y+p.oy-o.y:0,th:p&&p.th,dir:p&&p.dir,emo:p&&p.emo,emoT:p&&p.emoT}}
+  pl=next},fail));
+ off.push(D.onChildAdded(R("balls/"+room),s=>{const b=s.val();b.s=Date.now();balls.push(b);if(pl[b.k])pl[b.k].th=Date.now()+350}));
  listen();
- const slow=async()=>{const k=(me.x>>7)+","+(me.y>>7);if(k!=mapKey){mapKey=k;D.set(mm,{x:me.x|0,y:me.y|0})}map=(await D.get(R("map"))).val()||{}};
- mapKey="";slow();timers=[setInterval(slow,18e4)];idle=last=Date.now();raf=requestAnimationFrame(frame)}
-function push(){sent=Date.now();key=me.vx+","+me.vy;D.set(R("rooms/"+room+"/"+uid),{x:me.x|0,y:me.y|0,vx:me.vx,vy:me.vy,n:me.n,a:me.a})}
+ idle=last=Date.now();raf=requestAnimationFrame(frame)}
+function push(full){sent=Date.now();key=me.vx+","+me.vy;const p={x:me.x|0,y:me.y|0,vx:me.vx,vy:me.vy},r=R("rooms/"+room+"/"+uid+"/"+SID);
+ (full?D.set(r,{...p,n:me.n,a:me.a}):D.update(r,p)).catch(fail)}
 
-/* ---- الدردشة العامة: آخر 30 رسالة محفوظة في الهاتف، ونحمّل الجديد فقط ---- */
-function listen(){msgs=J("snch",{});for(const k in msgs)delete msgs[k].at;
- const newest=Math.max(0,...Object.values(msgs).map(m=>m.t||0)),q=D.query(R("chat"),D.orderByChild("t"),D.startAt(newest+1));
+/* ---- الدردشة العامة: 4 خانات فقط: الجديدة تحل محل الأقدم ---- */
+function listen(){msgs=J("snch",{});for(const k in msgs){delete msgs[k].at;if(!/^s[0-3]$/.test(k))delete msgs[k]}
+ const newest=Math.max(0,...Object.values(msgs).map(m=>m.t||0)),q=D.query(R("chat"),D.orderByChild("t"),D.startAt(newest+1),D.limitToLast(SLOTS));
  const got=s=>{const m=s.val(),old=msgs[s.key];if(!m)return;const same=old&&old.f==m.f&&old.m==m.m&&Math.abs(old.t-m.t)<5000;
   msgs[s.key]=same?{...m,at:old.at}:m;
   if(!same&&Date.now()-m.t<15000&&!blk().includes(m.f)){msgs[s.key].at=Date.now();react(m)}
@@ -5872,9 +5880,10 @@ function listen(){msgs=J("snch",{});for(const k in msgs)delete msgs[k].at;
   LS.snch=JSON.stringify(msgs);draw()};
  const bad=e=>{list&&(list.textContent=L("الدردشة غير مفعّلة: أضف القواعد الجديدة","Chat inactif : ajoute les règles","Chat disabled: add the new rules")+" ("+(e.code||"")+")")};
  off.push(D.onChildAdded(q,got,bad),D.onChildChanged(q,got,bad));draw()}
-function react(m){const p=m.f==uid?me:pl[m.f];if(!p)return;const e=EMO[m.m];if(e){p.emo=e;p.emoT=Date.now()+3200;const ic=e=="love"?"❤️":e=="laugh"?"😂":e=="dance"?"🎵":e=="jump"?"✨":"👋";for(let i=0;i<7;i++)floats.push({x:p.x+(rnd(i+m.t%97)-.5)*80,y:p.y-60,t:Date.now()+i*180,ic})}}
+function react(m){const p=m.f==uid?me:byUid(m.f);if(!p)return;const e=EMO[m.m];if(e){p.emo=e;p.emoT=Date.now()+3200;const ic=e=="love"?"❤️":e=="laugh"?"😂":e=="dance"?"🎵":e=="jump"?"✨":"👋";for(let i=0;i<7;i++)floats.push({x:p.x+(rnd(i+m.t%97)-.5)*80,y:p.y-60,t:Date.now()+i*180,ic})}}
 async function say(text){const m=text.trim().slice(0,100);if(!m||!run)return false;if(Date.now()-lastMsg<2500){toast(L("انتظر لحظة","Patiente un instant","Wait a moment"));return false}lastMsg=idle=Date.now();
- try{const c=await D.runTransaction(R("chatc"),x=>(x||0)+1);await D.set(R("chat/s"+c.snapshot.val()%SLOTS),{f:uid,n:me.n,m,t:D.serverTimestamp()});return true}catch(e){toast(e.code||e.message);return false}}
+ const at_=i=>msgs["s"+i]?msgs["s"+i].t||0:0,slot=[0,1,2,3].reduce((a,i)=>at_(i)<at_(a)?i:a,0);
+ try{await D.set(R("chat/s"+slot),{f:uid,n:me.n,m,t:D.serverTimestamp()});return true}catch(e){toast(e.code||e.message);return false}}
 function draw(){if(!list)return;const bl=blk(),end=list.scrollHeight-list.scrollTop-list.clientHeight<30;list.textContent="";
  const a=Object.values(msgs).filter(m=>!bl.includes(m.f)).sort((x,y)=>x.t-y.t);
  if(!a.length)list.append(el("p","m",L("لا رسائل بعد، قل مرحباً 👋","Pas encore de message 👋","No messages yet, say hi 👋")));
@@ -5903,7 +5912,7 @@ function ui(){box.textContent="";pop=null;unread=0;cv=el("canvas");box.append(cv
    v=Math.hypot(x,y)<12?{x:0,y:0}:{x:Math.round(Math.cos(q)*SPD),y:Math.round(Math.sin(q)*SPD)};k.style.transform=`translate(${v.x/5}px,${v.y/5}px)`;idle=Date.now()};
   j.onpointerdown=e=>{document.activeElement.blur();j.setPointerCapture(e.pointerId);mv(e)};j.onpointermove=mv;j.onpointerup=j.onpointercancel=()=>{v={x:0,y:0};k.style.transform=""}}
  cv.onpointerdown=e=>{idle=Date.now();document.activeElement.blur();goal={x:e.clientX/Z+cam.x,y:e.clientY/Z+cam.y}}}
-const pos=k=>pl[k]||map[k]||{x:60+hash(k)%1480,y:60+hash(k+"y")%1480};
+const byUid=u=>pl[Object.keys(pl).find(k=>k.startsWith(u+"/"))];
 
 /* ---- الأرضية: تُرسم مرة واحدة على الهاتف (بدون أي تحميل) ---- */
 const el2=(c,x,y,rx,ry,f)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fill()},
@@ -5948,7 +5957,7 @@ function gifts(t){const w=Math.floor(t/45000),s=J("sngf",{});if(s.w!=w){s.w=w;s.
 function score(n){LS.sns=(+LS.sns||0)+n;sbar&&(sbar.textContent="🎁 "+LS.sns)}
 function gift(o,t){const h=Math.sin(t/300+o.i)*4;el2(g,o.x,o.y+4,18,6,"#3a5a9033");const c=C[o.i];g.fillStyle=c;g.fillRect(o.x-15,o.y-28+h,30,26);g.fillStyle="#ffe36b";g.fillRect(o.x-3,o.y-28+h,6,26);g.fillRect(o.x-17,o.y-32+h,34,6);el2(g,o.x-7,o.y-36+h,7,4,"#ffe36b");el2(g,o.x+7,o.y-36+h,7,4,"#ffe36b")}
 
-function guy(k,p,u,t,mine,on){const move=p.vx||p.vy,ph=t/95+(u.a|0),ice=onLake(p.x,p.y),emo=p.emoT>t&&!move?p.emo:"";
+function guy(p,u,t,mine){const move=p.vx||p.vy,ph=t/95+(u.a|0),ice=onLake(p.x,p.y),emo=p.emoT>t&&!move?p.emo:"";
  if(p.vx)p.dir=p.vx<0?-1:1;
  let f=0,hop=0,rot=0,s=1+Math.sin(t/450+(u.a|0))*.025,dir=p.dir||1;
  if(move){hop=ice?0:Math.abs(Math.sin(ph))*14;s=1+Math.sin(ph*2)*.07;rot=ice?(p.vx>=0?.14:-.14):Math.sin(ph)*.1;f=Math.sin(ph)>0?1:2}
@@ -5957,10 +5966,10 @@ function guy(k,p,u,t,mine,on){const move=p.vx||p.vy,ph=t/95+(u.a|0),ice=onLake(p
  if(emo=="jump"){f=8;hop=Math.abs(Math.sin(t/220))*55;s=1+Math.sin(t/110)*.09}
  if(emo=="love"||emo=="laugh"){f=8;hop=Math.abs(Math.sin(t/120))*8;rot=Math.sin(t/120)*.08}
  if(p.th>t)f=3;
- const im=sprite(u.a,f);g.globalAlpha=on?1:.5;el2(g,p.x,p.y+2,34-hop/4,10-hop/14,"#2b4a8a3a");
+ const im=sprite(u.a,f);el2(g,p.x,p.y+2,34-hop/4,10-hop/14,"#2b4a8a3a");
  if(mine){g.strokeStyle=C[(u.a|0)&7];g.lineWidth=3;g.setLineDash([9,7]);g.lineDashOffset=-t/60;g.beginPath();g.ellipse(p.x,p.y+2,42,14,0,0,7);g.stroke();g.setLineDash([])}
- g.save();g.translate(p.x,p.y-hop);g.rotate(rot);g.scale(dir/s,s);if(im.complete&&im.naturalWidth)g.drawImage(im,-56,-116,112,126);g.restore();
- const name=u.n+(on?"":" 💤");g.font="bold 13px system-ui";const w=g.measureText(name).width+16,ny=p.y-128-hop*.5;g.fillStyle=mine?"#1a1b4bdd":"#1a1b4b99";pill(p.x-w/2,ny,w,20,10);g.fillStyle=mine?"#ffd27a":"#fff";g.fillText(name,p.x,ny+14);g.globalAlpha=1}
+ g.save();g.translate(p.x,p.y-hop);g.rotate(rot);g.scale(dir/s,s);if(im.complete&&im.naturalWidth)g.drawImage(im,-56,-116,112,126);else{el2(g,0,-24,30,28,"#fff");el2(g,0,-62,22,21,"#fff");el2(g,0,-90,16,16,"#fff");el2(g,-6,-94,2.5,2.5,"#1b2a3d");el2(g,6,-94,2.5,2.5,"#1b2a3d");el2(g,0,-89,7,3,"#ff8a2a");el2(g,0,-76,19,5,C[(u.a|0)&7])}g.restore();
+ const name=u.n;g.font="bold 13px system-ui";const w=g.measureText(name).width+16,ny=p.y-128-hop*.5;g.fillStyle=mine?"#1a1b4bdd":"#1a1b4b99";pill(p.x-w/2,ny,w,20,10);g.fillStyle=mine?"#ffd27a":"#fff";g.fillText(name,p.x,ny+14)}
 function pill(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.fill()}
 function bubble(p,text){g.font="bold 14px system-ui";const words=[...text.slice(0,60)],lines=[""];for(const ch of words){if(g.measureText(lines.at(-1)+ch).width>170){const l=lines.at(-1),sp=l.lastIndexOf(" ");if(sp>5){lines[lines.length-1]=l.slice(0,sp);lines.push(l.slice(sp+1)+ch)}else lines.push(ch)}else lines[lines.length-1]+=ch}
  const w=Math.max(...lines.map(l=>g.measureText(l).width))+22,h=lines.length*18+12,y=p.y-140-h;g.fillStyle="#fff";pill(p.x-w/2,y,w,h,14);g.beginPath();g.moveTo(p.x-8,y+h-1);g.lineTo(p.x,y+h+10);g.lineTo(p.x+8,y+h-1);g.fill();g.fillStyle="#1a1b4b";lines.forEach((l,i)=>g.fillText(l,p.x,y+19+i*18))}
@@ -5972,7 +5981,8 @@ function frame(){
  else if(goal){const a=goal.x-me.x,b=goal.y-me.y,n=Math.hypot(a,b);if(n<8||goal.x<20||goal.x>W-20||goal.y<50||goal.y>W-20){goal=null;me.vx=me.vy=0}else if(!goal.go){goal.go=1;me.vx=Math.round(a/n*SPD);me.vy=Math.round(b/n*SPD)}idle=t}
  else{me.vx=v.x;me.vy=v.y}
  const step=p=>{p.x=Math.max(20,Math.min(W-20,p.x+p.vx*dt));p.y=Math.max(50,Math.min(W-20,p.y+p.vy*dt))};step(me);Object.values(pl).forEach(step);
- if(me.vx+","+me.vy!=key&&t-sent>600)push();
+ if(me.vx+","+me.vy!=key&&t-sent>250)push();
+ const ease=Math.exp(-dt*10);for(const p of Object.values(pl)){p.ox*=ease;p.oy*=ease}
  if((me.vx||me.vy)&&(!steps.length||t-steps.at(-1).t>160))steps.push({x:me.x,y:me.y,t,ice:onLake(me.x,me.y)});steps=steps.filter(s=>t-s.t<4000);
  const G=gifts(t);for(const o of G.a)if(Math.hypot(o.x-me.x,o.y-me.y)<42){G.s.g.push(o.i);LS.sngf=JSON.stringify(G.s);score(1);floats.push({x:o.x,y:o.y-40,t,ic:"+1 🎁"})}
  const vw=VW/Z,vh=VH/Z,cl=(a,m)=>m>W?(W-m)/2:Math.max(-60,Math.min(W-m+60,a));
@@ -5983,28 +5993,29 @@ function frame(){
  for(let i=0;i<18;i++){const a=LAKE.x+(rnd(i+5)-.5)*420,b=LAKE.y+(rnd(i+65)-.5)*260,q=Math.sin(t/500+i*2);if(q>0&&onLake(a,b)){g.globalAlpha=q;g.fillStyle="#fff";g.fillRect(a-6,b-1,12,2);g.fillRect(a-1,b-6,2,12)}}
  steps.forEach(s=>{g.globalAlpha=(1-(t-s.t)/4000)*.8;el2(g,s.x-7,s.y,5,3,s.ice?"#fff":"#9db6e0");el2(g,s.x+7,s.y+4,5,3,s.ice?"#fff":"#9db6e0")});g.globalAlpha=1;
  const q_=[],push_=(X,Y,f)=>seen(X,Y)&&q_.push({y:Y,f});
- push_(me.x,me.y,()=>guy(uid,me,me,t,1,1));
+ push_(me.x,me.y,()=>guy(me,me,t,1));
  TREES.forEach(([a,b,s])=>push_(a,b,()=>tree(a,b,s,t)));HOUSES.forEach(([a,b],i)=>push_(a,b,()=>house(a,b,i,t)));LAMPS.forEach(([a,b])=>push_(a,b,()=>lamp(a,b,t)));
  push_(XT.x,XT.y,()=>{g.globalAlpha=me.y<XT.y&&me.y>XT.y-280&&Math.abs(me.x-XT.x)<110?.45:1;xtree(XT.x,XT.y,t);g.globalAlpha=1});push_(FIRE.x,FIRE.y,()=>fire(FIRE.x,FIRE.y,t));G.a.forEach(o=>push_(o.x,o.y,()=>gift(o,t)));
- for(const k in users)if(k!=uid){const p=pos(k);push_(p.x,p.y,()=>guy(k,p,users[k],t,0,pl[k]||map[k]))}
+ for(const k in pl){const p=pl[k],q={...p,x:p.x+p.ox,y:p.y+p.oy};push_(q.x,q.y,()=>guy(q,users[k],t,0))}
  q_.sort((a,b)=>a.y-b.y).forEach(o=>o.f());
- balls=balls.filter(b=>{const q=(t-b.s)/600;if(q>=1){for(let i=0;i<18;i++)puffs.push({x:b.tx,y:b.ty-30,a:i*.35,t});if(b.to==uid){hit=t;LS.vib&&navigator.vibrate&&navigator.vibrate(60)}return false}
+ balls=balls.filter(b=>{const q=(t-b.s)/600;if(q>=1){for(let i=0;i<18;i++)puffs.push({x:b.tx,y:b.ty-30,a:i*.35,t});if(b.to==uid+"/"+SID){hit=t;LS.vib&&navigator.vibrate&&navigator.vibrate(60)}return false}
   g.fillStyle="#fff";g.strokeStyle="#4f86c6";g.lineWidth=2;g.beginPath();g.arc(b.x+(b.tx-b.x)*q,b.y-30+(b.ty-b.y)*q-Math.sin(q*3.14)*80,11,0,7);g.fill();g.stroke();return true});
  puffs=puffs.filter(p=>t-p.t<600);puffs.forEach(p=>{const q=(t-p.t)/600;g.globalAlpha=1-q;el2(g,p.x+Math.cos(p.a)*q*65,p.y+Math.sin(p.a)*q*65,7*(1-q)+2,7*(1-q)+2,"#8cc4f5")});g.globalAlpha=1;
  const talk={};for(const m of Object.values(msgs))if(m.at&&t-m.at<6000&&(!talk[m.f]||talk[m.f].at<m.at))talk[m.f]=m;
- for(const f in talk){const p=f==uid?me:pl[f];p&&seen(p.x,p.y)&&bubble(p,talk[f].m)}
+ for(const f in talk){const p=f==uid?me:byUid(f);p&&seen(p.x,p.y)&&bubble(p,talk[f].m)}
  floats=floats.filter(o=>t-o.t<1600);g.font="bold 20px system-ui";floats.forEach(o=>{if(t<o.t)return;const q=(t-o.t)/1600;g.globalAlpha=1-q;g.fillStyle="#1a1b4b";g.fillText(o.ic,o.x+Math.sin(q*8)*8,o.y-q*80)});g.globalAlpha=1;
  g.restore();
  /* شفق وثلج */
  let au=g.createLinearGradient(0,0,0,VH*.4);au.addColorStop(0,`hsla(${255+Math.sin(t/4000)*40},75%,45%,.5)`);au.addColorStop(1,"hsla(300,80%,60%,0)");g.fillStyle=au;g.fillRect(0,0,VW,VH*.4);
  g.fillStyle="#fff";for(let i=0;i<80;i++){g.beginPath();g.arc((i*97+Math.sin(t/900+i)*28+VW)%VW,(i*53+t*(.025+i%3*.014))%VH,1.2+i%3,0,7);g.fill()}
  if(t-hit<500){g.fillStyle=`rgba(255,255,255,${1-(t-hit)/500})`;g.fillRect(0,0,VW,VH)}
- g.fillStyle="#1a1b4bcc";pill(10,12,90,90,14);for(const k in{...map,[uid]:1}){const p=k==uid?me:pos(k);el2(g,14+p.x/W*80,16+p.y/W*80,k==uid?4:2.5,k==uid?4:2.5,k==uid?"#ffb866":"#7fd8ff")}
+ g.fillStyle="#1a1b4bcc";pill(10,12,90,90,14);for(const p of[...Object.values(pl),me])el2(g,14+p.x/W*80,16+p.y/W*80,p==me?4:2.5,p==me?4:2.5,p==me?"#ffb866":"#7fd8ff");
+ const sc_="🟢 "+(Object.keys(pl).length+1)+"  🎁 "+(+LS.sns||0);if(sbar.textContent!=sc_)sbar.textContent=sc_;
  raf=requestAnimationFrame(frame)}
 
 function throwB(){if(!run||Date.now()-(throwB.t||0)<1500)return;let best,m=300;for(const k in pl){const l=Math.hypot(pl[k].x-me.x,pl[k].y-me.y);if(l<m){m=l;best=k}}
  throwB.t=idle=Date.now();me.th=Date.now()+350;
- const b={f:uid,x:me.x|0,y:me.y-20|0};
+ const b={f:uid,k:uid+"/"+SID,x:me.x|0,y:me.y-20|0};
  if(!best){balls.push({...b,tx:me.x+(me.dir||1)*230,ty:me.y,s:Date.now()});return} /* رمية حرة: على هاتفك فقط */
  const r=D.push(R("balls/"+room));D.set(r,{...b,to:best,tx:pl[best].x|0,ty:pl[best].y-20|0});setTimeout(()=>D.remove(r),1200)}
 const KM={ArrowUp:"u",KeyW:"u",ArrowDown:"d",KeyS:"d",ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"};
@@ -6015,7 +6026,7 @@ let away=0;
 document.addEventListener("visibilitychange",async()=>{if(!box||!d)return;
  if(document.hidden){if(run){stop();D.goOffline(d);away=1}}
  else if(away){away=0;D.goOnline(d);try{await join()}catch(e){fail(e)}}});
-function stop(){if(run){D.remove(R("rooms/"+room+"/"+uid));D.remove(R("map/"+uid))}run=0;cancelAnimationFrame(raf);timers.forEach(clearInterval);off.forEach(f=>f());timers=[];off=[];pl={};balls=[];puffs=[];floats=[];K={};goal=null;v={x:0,y:0};cv=pop=chat=list=cbtn=sbar=null}
+function stop(){if(run)D.remove(R("rooms/"+room+"/"+uid+"/"+SID));run=0;cancelAnimationFrame(raf);timers.forEach(clearInterval);off.forEach(f=>f());timers=[];off=[];pl={};balls=[];puffs=[];floats=[];K={};goal=null;v={x:0,y:0};cv=pop=chat=list=cbtn=sbar=null}
 function close(){if(!box)return;stop();away=0;d&&D.goOffline(d);box.remove();box=null;ground=null}
 })();
 </script>
