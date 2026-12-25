@@ -5833,7 +5833,6 @@ async function open(){
  try{
   const{au}=await FBL;await fAuth(S.code);uid=au.currentUser.uid;
   D=await import("https://www.gstatic.com/firebasejs/10.14.0/firebase-database.js");d=D.getDatabase(au.app,URL_);D.goOnline(d);
-  if(S.admin&&Date.now()-(LS.snsync||0)>36e5){await sync();LS.snsync=Date.now()}
   const c=J("snu",null);
   if(c&&c.u[uid])users={[uid]:c.u[uid]};
   else{const u=(await limit(D.get(R("users/"+uid)))).val();users=u?{[uid]:u}:{};save()}
@@ -5842,8 +5841,6 @@ async function open(){
 }
 function fail(e){if(!box)return;const c=e&&(e.code||e.message)||"";stop();box.textContent="";const p=el("div","sp",c=="timeout"?L("الساحة ممتلئة أو الاتصال ضعيف، حاول بعد قليل","Arène pleine ou connexion faible, réessaie","Arena full or weak connection, try again"):L("تعذر الدخول","Connexion impossible","Could not join"));p.append(el("small","",` (${c}) `),btn("✕",close));box.append(p)}
 function save(){LS.snu=JSON.stringify({u:users})}
-async function sync(){const{db,f}=await FBL,l=await f.getDocs(f.collection(db,"students")),o={},today=new Date().toISOString().slice(0,10);
- l.forEach(x=>{const s=x.data();if(!s.off&&!(s.end&&s.end<today&&s.role!="super"))o[x.id]=true});if(S.code)o[S.code.toUpperCase()]=true;await D.set(R("allow"),o)}
 
 function choose(){box.textContent="";let a=me?me.a:0;const p=el("div","sp"),n=el("input"),gr=el("div","sc2");
  n.maxLength=16;n.placeholder=L("اسمك في الساحة","Ton pseudo","Your nickname");n.value=me?me.n:(S.name||"").slice(0,16);
