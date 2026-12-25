@@ -5785,7 +5785,7 @@ paint();render();
 /* ===== ساحة الثلج ===== */
 (()=>{
 const URL_="https://ngeu-fed66-default-rtdb.europe-west1.firebasedatabase.app",W=1600,C=["#e53935","#1e88e5","#43a047","#6d4c41","#ec407a","#8e24aa","#fb8c00","#00acc1"],
-SLOTS=4,ROOM=15,SID=Math.random().toString(36).slice(2,8),SPD=165,LAKE={x:1130,y:520,rx:270,ry:180},FIRE={x:520,y:1080},XT={x:800,y:790},
+SLOTS=100,ROOM=15,SID=Math.random().toString(36).slice(2,8),SPD=165,LAKE={x:1130,y:520,rx:270,ry:180},FIRE={x:520,y:1080},XT={x:800,y:790},
 EMO={"👋":"wave","💃":"dance","🎉":"jump","❤️":"love","😂":"laugh"};
 let D,d,uid,me,room,box,cv,g,run=0,pl={},users={},msgs={},balls=[],off=[],timers=[],sent=0,key="",idle=0,hit=0,raf=0,last=0,goal=null,pop=null,v={x:0,y:0},cam={x:0,y:0},K={},puffs=[],steps=[],floats=[],
 ground=null,Z=1,DPR=1,VW=0,VH=0,chat=null,list=null,cbtn=null,unread=0,sbar=null,lastMsg=0;
@@ -5868,7 +5868,7 @@ function push(full){sent=Date.now();key=me.vx+","+me.vy;const p={x:me.x|0,y:me.y
  (full?D.set(r,{...p,n:me.n,a:me.a}):D.update(r,p)).catch(fail)}
 
 /* ---- الدردشة العامة: 4 خانات فقط: الجديدة تحل محل الأقدم ---- */
-function listen(){msgs=J("snch",{});for(const k in msgs){delete msgs[k].at;if(!/^s[0-3]$/.test(k))delete msgs[k]}
+function listen(){msgs=J("snch",{});for(const k in msgs){delete msgs[k].at;if(!/^s[1-9]?[0-9]$/.test(k))delete msgs[k]}
  const newest=Math.max(0,...Object.values(msgs).map(m=>m.t||0)),q=D.query(R("chat"),D.orderByChild("t"),D.startAt(newest+1),D.limitToLast(SLOTS));
  const got=s=>{const m=s.val(),old=msgs[s.key];if(!m)return;const same=old&&old.f==m.f&&old.m==m.m&&Math.abs(old.t-m.t)<5000;
   msgs[s.key]=same?{...m,at:old.at}:m;
@@ -5879,7 +5879,7 @@ function listen(){msgs=J("snch",{});for(const k in msgs){delete msgs[k].at;if(!/
  off.push(D.onChildAdded(q,got,bad),D.onChildChanged(q,got,bad));draw()}
 function react(m){const p=m.f==uid?me:byUid(m.f);if(!p)return;const e=EMO[m.m];if(e){p.emo=e;p.emoT=Date.now()+3200;const ic=e=="love"?"❤️":e=="laugh"?"😂":e=="dance"?"🎵":e=="jump"?"✨":"👋";for(let i=0;i<7;i++)floats.push({x:p.x+(rnd(i+m.t%97)-.5)*80,y:p.y-60,t:Date.now()+i*180,ic})}}
 async function say(text){const m=text.trim().slice(0,100);if(!m||!run)return false;if(Date.now()-lastMsg<2500){toast(L("انتظر لحظة","Patiente un instant","Wait a moment"));return false}lastMsg=idle=Date.now();
- const at_=i=>msgs["s"+i]?msgs["s"+i].t||0:0,slot=[0,1,2,3].reduce((a,i)=>at_(i)<at_(a)?i:a,0);
+ const at_=i=>msgs["s"+i]?msgs["s"+i].t||0:0,slot=[...Array(SLOTS).keys()].reduce((a,i)=>at_(i)<at_(a)?i:a,0);
  try{await D.set(R("chat/s"+slot),{f:uid,n:me.n,m,t:D.serverTimestamp()});return true}catch(e){toast(e.code||e.message);return false}}
 function draw(){if(!list)return;const bl=blk(),end=list.scrollHeight-list.scrollTop-list.clientHeight<30;list.textContent="";
  const a=Object.values(msgs).filter(m=>!bl.includes(m.f)).sort((x,y)=>x.t-y.t);
