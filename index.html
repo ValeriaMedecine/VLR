@@ -5953,7 +5953,7 @@ TREES=Array.from({length:120},(_,i)=>[60+rnd(i+11)*2280,90+rnd(i+211)*2280,.85+r
 /* ---- الهدايا: نفس الأماكن عند الجميع حسب الساعة، بدون أي قراءة أو كتابة ---- */
 function gifts(t){const w=Math.floor(t/45000),s=J("sngf",{});if(s.w!=w){s.w=w;s.g=[]}return{s,a:Array.from({length:14},(_,i)=>({i,x:120+rnd(w%9973+i*13)*2160,y:160+rnd(w%7919+i*29)*2120})).filter(o=>!s.g.includes(o.i))}}
 function score(n){LS.sns=(+LS.sns||0)+n;0}
-function gift(o,t){const h=Math.sin(t/300+o.i)*4;el2(g,o.x,o.y+4,18,6,"#3a5a9033");const c=o.i?C[o.i%8]:"#ffb300";if(!o.i){const r=30+Math.sin(t/160)*7;g.globalAlpha=.35;el2(g,o.x,o.y-18,r,r,"#ffe36b");g.globalAlpha=1}g.fillStyle=c;g.fillRect(o.x-15,o.y-28+h,30,26);g.fillStyle="#ffe36b";g.fillRect(o.x-3,o.y-28+h,6,26);g.fillRect(o.x-17,o.y-32+h,34,6);el2(g,o.x-7,o.y-36+h,7,4,"#ffe36b");el2(g,o.x+7,o.y-36+h,7,4,"#ffe36b")}
+function gift(o,t){const h=Math.sin(t/300+o.i)*4;el2(g,o.x,o.y+4,18,6,"#3a5a9033");const c=C[o.i%8];g.fillStyle=c;g.fillRect(o.x-15,o.y-28+h,30,26);g.fillStyle="#ffe36b";g.fillRect(o.x-3,o.y-28+h,6,26);g.fillRect(o.x-17,o.y-32+h,34,6);el2(g,o.x-7,o.y-36+h,7,4,"#ffe36b");el2(g,o.x+7,o.y-36+h,7,4,"#ffe36b")}
 
 function guy(p,u,t,mine){const move=p.vx||p.vy,ph=t/95+(u.a|0),ice=onLake(p.x,p.y),emo=p.emoT>t&&!move?p.emo:"";
  if(p.vx)p.dir=p.vx<0?-1:1;
@@ -5982,7 +5982,7 @@ function frame(){
  if(me.vx+","+me.vy!=key&&t-sent>380)push();
  const ease=Math.exp(-dt*10);for(const p of Object.values(pl)){p.ox*=ease;p.oy*=ease}
  if((me.vx||me.vy)&&(!steps.length||t-steps.at(-1).t>160))steps.push({x:me.x,y:me.y,t,ice:onLake(me.x,me.y)});steps=steps.filter(s=>t-s.t<4000);
- const G=gifts(t);for(const o of G.a)if(Math.hypot(o.x-me.x,o.y-me.y)<42){G.s.g.push(o.i);LS.sngf=JSON.stringify(G.s);score(o.i?1:10);mission(o.i?1:10);o.i||toast("هدية ذهبية! +10");floats.push({x:o.x,y:o.y-40,t,ic:"gift"})}
+ const G=gifts(t);for(const o of G.a)if(Math.hypot(o.x-me.x,o.y-me.y)<42){G.s.g.push(o.i);LS.sngf=JSON.stringify(G.s);score(1);mission(1);floats.push({x:o.x,y:o.y-40,t,ic:"gift"})}
  const hr_=new Date().getHours(),night=LS.snm=="n"||(LS.snm!="d"&&(hr_>=18||hr_<7)),vw=VW/Z,vh=VH/Z,cl=(a,m)=>m>W?(W-m)/2:Math.max(-60,Math.min(W-m+60,a));
  cam={x:cl(me.x-vw/2,vw),y:cl(me.y-vh*.56,vh)};
  const seen=(X,Y)=>X>cam.x-160&&X<cam.x+vw+160&&Y>cam.y-40&&Y<cam.y+vh+280;
@@ -6005,7 +6005,7 @@ function frame(){
  g.restore();
  if(night){const k=3,lm=frame.lm||(frame.lm=el("canvas")),w_=Math.ceil(VW/k),h_=Math.ceil(VH/k);if(lm.width!=w_||lm.height!=h_){lm.width=w_;lm.height=h_}
   const x_=lm.getContext("2d"),L2=[],add=(X,Y,r,c)=>seen(X,Y)&&L2.push([(X-cam.x)*Z,(Y-cam.y)*Z,r*Z,c]);
-  LAMPS.forEach(([X,Y])=>{add(X,Y-90,120,"#ffc56a");add(X,Y,110,"#ffb04a")});HOUSES.forEach(([X,Y])=>add(X,Y-35,140,"#ff9440"));add(FIRE.x,FIRE.y-20,265,"#ff6a1f");add(XT.x,XT.y-110,260,"#4dffc0");add(LAKE.x,LAKE.y,300,"#3fb8ff");CITY.forEach(b=>add(b[0],b[1]-50,130,b[4]));G.a.forEach(o=>add(o.x,o.y-18,o.i?55:100,o.i?C[o.i%8]:"#ffd21f"));
+  LAMPS.forEach(([X,Y])=>{add(X,Y-90,120,"#ffc56a");add(X,Y,110,"#ffb04a")});HOUSES.forEach(([X,Y])=>add(X,Y-35,140,"#ff9440"));add(FIRE.x,FIRE.y-20,265,"#ff6a1f");add(XT.x,XT.y-110,260,"#4dffc0");add(LAKE.x,LAKE.y,300,"#3fb8ff");CITY.forEach(b=>add(b[0],b[1]-50,130,b[4]));G.a.forEach(o=>add(o.x,o.y-18,55,C[o.i%8]));
   add(me.x,me.y-50,170,"#9fc4ff");Object.values(pl).forEach(p=>add(p.x,p.y-50,95,"#b9a6ff"));
   x_.globalCompositeOperation="source-over";x_.clearRect(0,0,w_,h_);x_.fillStyle="#050830c8";x_.fillRect(0,0,w_,h_);x_.globalCompositeOperation="destination-out";
   const spot=(c_,X,Y,r,col)=>{const q=c_.createRadialGradient(X,Y,0,X,Y,r);q.addColorStop(0,col);q.addColorStop(1,col.slice(0,7)+"00");c_.fillStyle=q;c_.fillRect(X-r,Y-r,r*2,r*2)};
@@ -6068,13 +6068,13 @@ function wheel(){const c=panel("عجلة الحظ","wheel"),h=el("div","wh"),d=e
  d.style.background="conic-gradient("+PRIZE.map((x,i)=>["#ffd27a","#7fd8ff","#ff9ec4"][i%3]+` ${i*40}deg ${i*40+40}deg`)+")";
  PRIZE.forEach(([n],i)=>{const t=face(el("b"),n?"coin":"man",n||"×3",18);t.style.transform=`rotate(${i*40+20}deg)`;d.append(t)});
  const show=()=>{const q=wallet();info.innerHTML=`${ico("coin")} ${q.g}   ${ico("gift")} ${+LS.sns||0}`};
- const spin=gift=>{if(busy)return;const q=wallet();if(gift?(+LS.sns||0)<150:q.g<25)return toast("الرصيد لا يكفي");
+ const spin=gift=>{if(busy)return;const q=wallet();if(gift?(+LS.sns||0)<100:q.g<25)return toast("الرصيد لا يكفي");
   let r=Math.random()*100,i=0;while((r-=PRIZE[i][1])>=0)i++;
   const gold=Math.random()<.15,m=gold?2:1;if((+LS.snl||0)>=2&&i<4)i=4+(Math.random()*3|0);LS.snl=PRIZE[i][0]<10?(+LS.snl||0)+1:0;
-  if(gift)score(-150);else q.g-=25;show();q.g+=PRIZE[i][0]*m;keep(q);busy=1;idle=Date.now();out.textContent="…";
+  if(gift)score(-100);else q.g-=25;show();q.g+=PRIZE[i][0]*m;keep(q);busy=1;idle=Date.now();out.textContent="…";
   rot+=1800+(360-(i*40+20)-rot%360+360)%360;d.style.transform=`rotate(${rot}deg)`;
   setTimeout(()=>{busy=0;show();out.textContent=PRIZE[i][0]?(gold?"لفة ذهبية مضاعفة! ":"")+`ربحت ${PRIZE[i][0]*m} قطعة`:"ثلاثة رجال ثلج: لا شيء هذه المرة"},4100)};
- h.append(face(el("i"),"pin","",30),d);c.append(info,h,out,face(btn("",()=>spin(0),"go"),"coin","لفة 25")," ",face(btn("",()=>spin(1)),"gift","لفة 150"));show()}
+ h.append(face(el("i"),"pin","",30),d);c.append(info,h,out,face(btn("",()=>spin(0),"go"),"coin","لفة 25")," ",face(btn("",()=>spin(1)),"gift","لفة 100"));show()}
 function wear(w){LS["snw_"+S.code]=w;me.w=w;const u={n:me.n,a:me.a,w};users[uid]=u;save();push(true);D.set(R("users/"+uid),u).catch(e=>toast(e.code||"error"))}
 function shop(){const q=wallet(),c=panel("المتجر — "+q.g+" قطعة","shop");ITEMS.forEach(([ic,name,price],i)=>{const bit=1<<i,own=q.o&bit,on=me.w&bit,r=el("div","cr");
  let pv=me.w|0;for(const m of[14,448])if(m&bit)pv&=~m;r.append(avatar(me.a,pv|bit,72),el("span","",name),btn(on?"انزع":own?"البس":price+" قطعة",()=>{const s=wallet();if(!(s.o&bit)){if(s.g<price)return toast("الرصيد لا يكفي");s.g-=price;s.o|=bit;keep(s)}
@@ -6084,13 +6084,12 @@ async function rank(){const c=panel("ترتيب الطلبة","cup"),wait=el("p"
  wait.remove();const L_=k.a.map(x=>x[0]==uid?[uid,me.n,me.a,me.w|0]:x).sort((a,b)=>value(b[3])-value(a[3])),pod=el("div","pod");
  [1,0,2].forEach(i=>{const u=L_[i];if(!u)return;const b=el("div","p"+i);b.append(avatar(u[2],u[3],i?92:122),el("b","",u[1]),el("small","",(i+1)+" — "+value(u[3])));pod.append(b)});c.append(pod);
  L_.forEach(([id,n,a,w],i)=>{if(i<3||(i>=40&&id!=uid))return;const r=el("div","cr");r.append(el("b","",i+1),avatar(a,w,58),el("span","",n+(id==uid?" (أنت)":"")),el("small","",value(w)));c.append(r)})}
-const GOALS=[[15,30],[40,60],[100,120]],
-today=()=>{const d=new Date().toLocaleDateString("en-CA"),m=J("snmi",{});return m.d==d?m:{d,n:0,k:0}};
-function mission(n){const m=today();m.n+=n;while(m.k<3&&m.n>=GOALS[m.k][0]){const q=wallet();q.g+=GOALS[m.k][1];keep(q);toast("أنجزت مهمة! +"+GOALS[m.k][1]+" قطعة");navigator.vibrate&&LS.vib&&navigator.vibrate([40,40,90]);m.k++}LS.snmi=JSON.stringify(m)}
+const count=()=>+LS.snm100||0;
+function mission(n){let k=count()+n;if(k>=100){k-=100;const q=wallet();q.g+=40;keep(q);toast("أنجزت المهمة! +40 قطعة")}LS.snm100=k}
 const bar_=(v,max)=>Object.assign(el("div","bar"),{innerHTML:`<i style="width:${Math.min(100,v/max*100)}%"></i>`});
-function closet(){const q=wallet(),c=panel("خزانتي","man"),m=today(),got=ITEMS.filter((_,i)=>q.o>>i&1).length,goal_=GOALS[m.k],grid=el("div","grid");
+function closet(){const q=wallet(),c=panel("خزانتي","man"),got=ITEMS.filter((_,i)=>q.o>>i&1).length,grid=el("div","grid");
  c.append(avatar(me.a,me.w|0,150),el("p","",`${q.g} قطعة، وفتحت ${got} من 9`),bar_(got,9),
-  el("p","",goal_?`مهمة اليوم: اجمع ${goal_[0]} هدية (${m.n}/${goal_[0]}) واربح ${goal_[1]} قطعة`:"أنهيت مهمات اليوم، عُد غدًا"));goal_&&c.append(bar_(m.n,goal_[0]));
+  el("p","",`المهمة: اجمع 100 هدية (${count()}/100) واربح 40 قطعة`),bar_(count(),100));
  ITEMS.forEach(([ic,name,price],i)=>{const bit=1<<i,own=q.o&bit,on=me.w&bit,b=btn("",()=>{const z=wallet();if(!(z.o&bit)){if(z.g<price)return toast(`مقفولة: ينقصك ${price-z.g} قطعة`);if(!confirm(`فتح «${name}» بـ${price} قطعة؟`))return;z.g-=price;z.o|=bit;keep(z);toast("مبروك! فُتحت: "+name)}
    let w=me.w|0;if(w&bit)w&=~bit;else{for(const g_ of[14,448])if(g_&bit)w&=~g_;w|=bit}wear(w);closet()},"it"+(own?"":" lock")+(on?" on":""));
   b.append(avatar(me.a,bit,84),el("b","",name),el("small","",own?(on?"ملبوسة":"اضغط للبس"):"🔒 مقفولة — "+price));own||b.append(bar_(q.g,price));grid.append(b)});c.append(grid)}
