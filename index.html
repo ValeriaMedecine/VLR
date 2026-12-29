@@ -1343,6 +1343,11 @@ function save(all) {
   content();
   push(all);
 }
+// تنظيف لمرة واحدة: بعض الأجهزة حفظت محتوى قسم داخل قسم آخر، فنمسح النسخ المحفوظة لتُحمَّل من جديد
+if (!LS.fixSec && navigator.onLine) {
+  Object.keys(LS).forEach((k) => /^(d_|v_|ck\/a\/)f\d/.test(k) && delete LS[k]);
+  LS.fixSec = 1;
+}
 async function push(all) {
   if (!CA()) return;
   const a = key().slice(2), r = await NET.call("PUT", "/a/" + a, { base: +(LS["v_" + a] || -1), n: all });
@@ -1355,15 +1360,16 @@ async function push(all) {
   await syncC();
 }
 async function syncC() {
-  const a = key().slice(2), r = await NET.call("GET", "/a/" + a + "?v=" + (LS["v_" + a] || -1));
+  // نحفظ اسم القسم قبل الانتظار، لأن الطالب قد ينتقل لقسم آخر قبل وصول الرد
+  const k = key(), a = k.slice(2), r = await NET.call("GET", "/a/" + a + "?v=" + (LS["v_" + a] || -1));
   if (r.rc == 403 && r.js && r.js.e == "expired") {
     toast(tr("انتهى اشتراكك", "Abonnement expiré", "Subscription expired"));
     return;
   }
   if (r.rc == 200 && r.js && !r.js.same && r.js.n) {
-    LS[key()] = JSON.stringify(r.js.n);
+    LS[k] = JSON.stringify(r.js.n); // يُحفظ في قسمه الصحيح دائماً
     LS["v_" + a] = r.js.v;
-    if (view == "content") content();
+    if (view == "content" && key() == k) content(); // نعيد الرسم فقط إن كان ما زال في نفس القسم
   }
 }
 var TK;
@@ -4968,7 +4974,7 @@ theme = function() {
   function man(o) {
     o = o || {};
     const s = o.s || 90, { r1, r2, r3, c1, c2, c3 } = dims(s), ny = c3 + r3 * 0.95, L = s * 0.36, dark = "#1b2a3d", sw = Math.max(1.3, s * 0.03);
-    const ball2 = (cy, r) => `<circle cx="0" cy="${n1(cy)}" r="${n1(r)}" fill="url(#wsm)" stroke="#9cc4ea" stroke-width=".7"/>`;
+    const ball2 = (cy, r) => `<circle cx="0" cy="${n1(cy)}" r="${n1(r)}" fill="url(#wsm) #e4f1fd" stroke="#9cc4ea" stroke-width=".7"/>`;
     const arm = (sd, a, an, item) => `<g transform="translate(${n1(sd * r2 * 0.85)} ${n1(c2 - r2 * 0.1)}) scale(${sd} 1)"><g transform="rotate(${a})">${an || ""}<path d="M0 0L${n1(L)} ${n1(-L * 0.08)}M${n1(L * 0.55)} ${n1(-L * 0.05)}L${n1(L * 0.8)} ${n1(-L * 0.4)}" stroke="#7a4a22" stroke-width="${n1(sw)}" stroke-linecap="round" fill="none"/>${item ? `<g transform="translate(${n1(L)} ${n1(-L * 0.08)})">${item}</g>` : ""}</g></g>`;
     const aL = o.armL === void 0 ? -38 : o.armL, aR_ = o.armR === void 0 ? -38 : o.armR;
     const armL = o.noArms ? "" : arm(-1, Array.isArray(aL) ? aL[0] : aL, Array.isArray(aL) ? anim("rotate", aL, o.armLdur || o.armDur || 1, "", o.armLkt) : "", o.itemL);
@@ -5815,7 +5821,7 @@ document.head.append(el("style","",`
 #vg i{position:absolute;top:-10px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.8;animation:sfl 3s linear infinite}
 @keyframes sfl{to{transform:translate(18px,120px)}}`));
 
-const svg=(a,o={})=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -125 120 135" width="240" height="270"><defs><radialGradient id="wsm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfe4f7"/></radialGradient></defs>${window.__man({s:90,mouth:"smile",hat:a<4?"top":"beanie",hc:C[a],sc:C[a],...o})}</svg>`;
+const svg=(a,o={})=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -125 120 135" width="240" height="270"><defs><radialGradient id="wsm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfe4f7"/></radialGradient></defs>${window.__man({s:90,mouth:"smile",hat:a<4?"top":"beanie",hc:C[a],sc:C[a],...o})}</svg>`.replace(/wsm/g,"wsm2"); // اسم تدرّج خاص باللعبة، منفصل عن خلفية الشتاء
 /* 0 وقوف | 1,2 مشي | 3 رمي | 4,5 تلويح | 6,7 رقص | 8 فرح */
 const POSE=[{armL:-38,armR:-38},{armL:-15,armR:-60},{armL:-60,armR:-15},{armL:-100,armR:-100,mouth:"open"},{armL:-38,armR:-75},{armL:-38,armR:-115},{armL:-100,armR:0,eyes:"closed",tilt:-12},{armL:0,armR:-100,eyes:"closed",tilt:12},{armL:-95,armR:-95,eyes:"closed",mouth:"open"}];
 const IM={},sprite=(a,f)=>{a=(a|0)&7;const k=a+"_"+f;if(!IM[k]){IM[k]=new Image();IM[k].src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg(a,POSE[f]))}return IM[k]};
