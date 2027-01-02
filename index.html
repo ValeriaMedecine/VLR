@@ -719,7 +719,7 @@ const V = ["--b1", "--b2", "--b3", "--tx", "--mu", "--cd", "--sk", "--a1", "--a2
 const FAC = [["الطب", "Médecine", "Medicine"], ["ملحقة الأساتذة", "Annexe des enseignants", "Teachers' Annex"], ["الطبيعة والأرض", "Nature et Terre", "Nature & Earth"], ["العلوم والتكنولوجيا", "Sciences et Technologie", "Science & Technology"], ["المادة والإعلام الآلي", "Matière et Informatique", "Matter & Computer Sci."], ["اللغات الأجنبية", "Langues étrangères", "Foreign Languages"], ["الآداب والفنون", "Lettres et Arts", "Letters & Arts"], ["الحقوق والسياسة", "Droit et Sc. politiques", "Law & Political Sci."], ["الاقتصاد والتجارة", "Économie et Commerce", "Economics & Commerce"], ["العلوم الاجتماعية والإنسانية", "Sciences sociales et humaines", "Social & Human Sciences"], ["معهد الرياضة", "Institut des sports", "Sports Institute"]];
 const YRS = [3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5], EM = Array(11).fill("");
 const PAS = ["#ff8a80", "#ffd180", "#a5d6a7", "#81d4fa", "#b39ddb", "#f48fb1", "#fff176", "#80cbc4", "#ffab91", "#ce93d8", "#c5e1a5"];
-const SEC = [["دروس", "Cours", "Lessons"], ["ملخصات", "Résumés", "Summaries"], ["ميديا", "Média", "Media"], ["مواقع", "Sites", "Websites"], ["كتب", "Livres", "Books"], ["تمارين واختبارات", "Exercices et examens", "Exercises & Exams"], ["أخبار", "Actualités", "News"], ["مؤسسات", "Établissements", "Institutions"], ["مواعيد", "Échéances", "Dates"], ["3D", "3D", "3D"], ["QCM", "QCM", "QCM"], ["فلاش كارد", "Cartes mémoire", "Flashcards"]];
+const SEC = [["دروس", "Cours", "Lessons"], ["ملخصات", "Résumés", "Summaries"], ["ميديا", "Média", "Media"], ["مواقع", "Sites", "Websites"], ["كتب", "Livres", "Books"], ["تمارين واختبارات", "Exercices et examens", "Exercises & Exams"], ["أخبار", "Actualités", "News"], ["مؤسسات", "Établissements", "Institutions"], ["مواعيد", "Échéances", "Dates"], ["3D", "3D", "3D"], ["QCM", "QCM", "QCM"], ["فلاش كارد", "Cartes mémoire", "Flashcards"], ["ريلز", "Reels", "Reels"]];
 const SI = Array(9).fill("");
 if (LS.v8 !== "1") {
   LS.v8 = "1";
@@ -1191,7 +1191,8 @@ function content() {
           q = qv = "";
         } else stack.push(n.id);
         content();
-      } else openLink(n.u);
+      } else if (sec == 12 && window.VREELS) VREELS.open(pf, py, n.id);
+      else openLink(n.u);
     };
     $("#ls").append(r);
   });
@@ -1217,14 +1218,14 @@ function content() {
         }
       }]]);
     }));
-    if (stack.length) w.append(mk(tr("+ رابط", "+ Lien", "+ Link"), () => {
+    if (stack.length || sec == 12) w.append(mk(tr("+ رابط", "+ Lien", "+ Link"), () => {
       const u = inp("https://..."), t = inp(tr("العنوان الظاهر", "Titre affiché", "Display title")), pk = window.ixChip && ixChip("l", famO(cur, all));
       dlg(tr("رابط جديد", "Nouveau lien", "New link"), pk ? [u, t, pk.el] : [u, t], [[tr("حفظ", "Enregistrer", "Save"), () => {
         if (!u.value.startsWith("http")) {
           toast("https");
           return;
         }
-        all.push({ id: Date.now(), p: cur, k: "l", t: t.value.trim() || u.value, u: u.value.trim(), ...(pk && pk.val ? { ic: pk.val } : {}) });
+        all[sec == 12 ? "unshift" : "push"]({ id: Date.now(), p: cur, k: "l", t: t.value.trim() || u.value, u: u.value.trim(), ...(pk && pk.val ? { ic: pk.val } : {}) });
         save(all);
       }]]);
     }));
@@ -3008,7 +3009,7 @@ function sections() {
   const a = $("#app");
   a.innerHTML = `<div style="display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700"><button class=rb id=bk>${S.lang ? "←" : "→"}</button><span>${T(FAC[pf])} · ${yw(py)}</span></div><div id=ls style="padding-bottom:20px"></div>`;
   $("#bk").onclick = home;
-  [0, 9, 1, 2, 3, 4, 5, 10, 11, 6, 7, 8].forEach((i, k) => {
+  [0, 12, 9, 1, 2, 3, 4, 5, 10, 11, 6, 7, 8].forEach((i, k) => {
     const s = SEC[i];
     if ((i == 10 || i == 11) && pf != 0) return;
     const r = document.createElement("div");
@@ -3016,6 +3017,7 @@ function sections() {
     r.style.animationDelay = k * 70 + "ms";
     r.innerHTML = `<span class=cp><i class=pr style="animation-delay:${i * 0.3}s"></i>${xi(i, 34)}</span><b>${T(s)}</b><span class=ar>${S.lang ? "›" : "‹"}</span>`;
     r.onclick = () => {
+      if (i == 12 && window.VREELS) return VREELS.open(pf, py);
       sec = i;
       stack = [];
       q = qv = "";
@@ -5637,7 +5639,7 @@ theme = function() {
   }
   const inLink = () => {
     const v = document.getElementById("lv");
-    return !!v && v.style.display == "block";
+    return !!v && v.style.display == "block" || !!document.getElementById("rlv");
   };
   function sync() {
     if (!ctx) return;
@@ -5726,6 +5728,7 @@ theme = function() {
     }
   };
   window.SND = api;
+  window.__sndSync = sync;
   const _pal2 = pal;
   pal = function() {
     _pal2();
@@ -6335,15 +6338,15 @@ async function submit(area, parent, title, url) {
   return false;
 }
 
-function askStudent(parent) {
-  const u = inp("https://..."), t = inp(L("العنوان الظاهر", "Titre affiché", "Display title")), area = key().slice(2);
+function askStudent(parent, area = key().slice(2), check, heading, ph) {
+  const u = inp("https://..."), t = inp(ph || L("العنوان الظاهر", "Titre affiché", "Display title"));
   u.dir = "ltr";
   u.inputMode = "url";
   t.maxLength = 120;
   const note = el("div", "mu", L("لن يظهر للطلبة إلا بعد موافقة المسؤول.", "Il ne sera visible qu'après validation de l'admin.", "It appears only after the admin approves it."));
   note.style.marginTop = "8px";
-  let busy = false;
-  dlg(L("اقتراح ملف", "Proposer un fichier", "Suggest a file"), [u, t, note], [[CX()[0]], [L("إرسال", "Envoyer", "Send"), (d) => {
+  let busy = false, softOk = "";
+  dlg(heading || L("اقتراح ملف", "Proposer un fichier", "Suggest a file"), [u, t, note], [[CX()[0]], [L("إرسال", "Envoyer", "Send"), (d) => {
     if (busy) return false;
     let url = u.value.trim();
     if (url && !/^https?:\/\//i.test(url) && /^[^\s\/]+\.[a-z]{2,}(\/\S*)?$/i.test(url)) url = "https://" + url;
@@ -6355,10 +6358,16 @@ function askStudent(parent) {
     busy = true;
     note.textContent = L("جارٍ الإرسال…", "Envoi…", "Sending…");
     const run = async () => {
+      if (check && softOk !== url) {
+        const c = await check(url);
+        if (c.err) { busy = false; note.textContent = c.err; if (c.soft) softOk = url; return null; }
+        url = c.url || url;
+      }
       if (mineGet().length >= SLOTS) await checkMine(true);
       return submit(area, parent, t.value.trim().slice(0, 120) || url.slice(0, 120), url);
     };
     run().then((ok) => {
+      if (ok === null) return;
       d.remove();
       toast(ok ? L("أُرسل للمسؤول، ستصلك رسالة بعد المراجعة", "Envoyé à l'admin pour validation", "Sent to the admin for review")
         : L("لديك 5 ملفات بانتظار المراجعة، انتظر الرد", "5 fichiers attendent déjà une réponse", "You already have 5 files waiting"));
@@ -6446,7 +6455,7 @@ async function decide(it, ok) {
     if (!ok) { tx.update(pRef, { st: 2 }); return; }
     const aRef = f.doc(db, "areas", it.a), a = await tx.get(aRef), cur = a.exists() ? JSON.parse(a.data().j || "[]") : [];
     nv = (a.exists() ? a.data().v : 0) + 1;
-    cur.push({ id: Date.now(), p: cur.some((n) => n.id == it.p && n.k == "f") ? it.p : -1, k: "l", t: it.t, u: it.u });
+    cur[/s12$/.test(it.a) ? "unshift" : "push"]({ id: Date.now(), p: cur.some((n) => n.id == it.p && n.k == "f") ? it.p : -1, k: "l", t: it.t, u: it.u });
     nodes = cur;
     tx.set(aRef, { v: nv, j: JSON.stringify(cur) });
     tx.update(pRef, { st: 1 });
@@ -6483,7 +6492,7 @@ function card(it, withPath, after) {
     b.textContent = p.text;
     c.append(b);
   }
-  const ln = btn("vslink", IC_(LINK) + "<span></span><i></i>", () => openLink(it.u));
+  const ln = btn("vslink", IC_(LINK) + "<span></span><i></i>", () => /s12$/.test(it.a) && window.VREELS ? VREELS.openPending(it) : openLink(it.u));
   ln.children[1].append(el("b", "", it.t), el("small", "", it.u));
   ln.children[2].textContent = L("فتح", "Ouvrir", "Open");
   c.append(ln);
@@ -6519,41 +6528,15 @@ function listDlg() {
   loadBoss().then(fill);
 }
 
-const RULES = `match /pend/{id} {
-  function vsMe() { return request.auth.token.email.split('@')[0].upper(); }
-  function vsOwn() { return id.matches(vsMe() + '_[0-4]'); }
-  function vsBoss() { return get(/databases/$(database)/documents/students/$(vsMe())).data.role == 'super'; }
-  allow get: if request.auth != null && (vsOwn() || vsBoss());
-  allow list: if request.auth != null && vsBoss();
-  allow create: if request.auth != null && vsOwn()
-    && request.resource.data.by == vsMe()
-    && request.resource.data.st == 0
-    && request.resource.data.keys().hasOnly(['a','p','t','u','by','nm','k','st','at'])
-    && request.resource.data.t is string && request.resource.data.t.size() <= 200
-    && request.resource.data.u is string && request.resource.data.u.size() <= 1000
-    && request.resource.data.u.matches('https?://.*');
-  allow update: if request.auth != null && vsBoss();
-  allow delete: if request.auth != null && (vsBoss() || (vsOwn() && resource.data.st != 0));
-}`;
 function rulesDlg() {
   const p = el("div", "mu");
-  p.style.cssText = "margin-bottom:8px;line-height:1.7";
+  p.style.cssText = "line-height:1.8";
   const ltr = (t) => `<bdi dir="ltr"><b>${t}</b></bdi>`;
-  p.innerHTML = L(`مرة واحدة فقط، في موقع Firebase:<br>1. افتح ${ltr("Firestore Database › Rules")}<br>2. الصق النص أدناه تحت السطر الذي فيه ${ltr("/databases/{database}/documents")}<br>3. اضغط ${ltr("Publish")} ثم «تحقّق» هنا.`,
-    `Une seule fois, dans Firebase :<br>1. Ouvrez ${ltr("Firestore Database › Rules")}<br>2. Collez le texte sous la ligne ${ltr("/databases/{database}/documents")}<br>3. ${ltr("Publish")}, puis « Vérifier » ici.`,
-    `Once only, in Firebase:<br>1. Open ${ltr("Firestore Database › Rules")}<br>2. Paste the text below the ${ltr("/databases/{database}/documents")} line<br>3. ${ltr("Publish")}, then “Check” here.`);
-  const ta = el("textarea", "vsrules");
-  ta.value = RULES;
-  ta.readOnly = true;
-  dlg(L("تفعيل اقتراحات الطلبة", "Activer les propositions", "Enable student suggestions"), [p, ta], [
-    [L("نسخ", "Copier", "Copy"), () => {
-      const done = () => toast(L("نُسخ", "Copié", "Copied"));
-      ta.select();
-      if (navigator.clipboard) navigator.clipboard.writeText(RULES).then(done, () => document.execCommand("copy") && done());
-      else if (document.execCommand("copy")) done();
-      return false;
-    }],
-    [L("تحقّق", "Vérifier", "Check"), () => { loadBoss(true).then(() => toast(bossErr() == "rules" ? L("لم تُفعَّل بعد", "Pas encore active", "Not active yet") : L("تم التفعيل", "Activé", "Enabled"))); return false; }],
+  p.innerHTML = L(`مرة واحدة فقط، في موقع Firebase:<br>1. افتح ${ltr("Firestore Database › Rules")}<br>2. استبدل النص كله بملف القواعد الكامل ${ltr("firestore-rules.txt")}<br>3. اضغط ${ltr("Publish")} ثم «تحقّق» هنا.`,
+    `Une seule fois, dans Firebase :<br>1. Ouvrez ${ltr("Firestore Database › Rules")}<br>2. Remplacez tout par le fichier ${ltr("firestore-rules.txt")}<br>3. ${ltr("Publish")}, puis « Vérifier » ici.`,
+    `Once only, in Firebase:<br>1. Open ${ltr("Firestore Database › Rules")}<br>2. Replace everything with the ${ltr("firestore-rules.txt")} file<br>3. ${ltr("Publish")}, then “Check” here.`);
+  dlg(L("تفعيل اقتراحات الطلبة", "Activer les propositions", "Enable student suggestions"), p, [
+    [L("تحقّق", "Vérifier", "Check"), () => { loadBoss(true).then(() => toast(bossErr() == "rules" ? L("لم تُفعَّل بعد", "Pas encore active", "Not active yet") : L("تم التفعيل", "Activé", "Enabled"))); }],
     [L("إغلاق", "Fermer", "Close")]]);
 }
 
@@ -6605,6 +6588,8 @@ function refresh(reload) {
   else if (view == "content") reload ? content() : onContent();
 }
 
+window.VSUG = { ask: askStudent, items: bossItems, decide, loadBoss, refresh };
+
 const content_ = content;
 content = function () {
   content_();
@@ -6626,6 +6611,711 @@ setTimeout(() => {
   loadBoss();
   checkMine(Date.now() - (+LS.pendT || 0) > 6e4);
 }, 1500);
+})();
+</script>
+<script>
+/* ===== ريلز: مقاطع قصيرة لكل تخصص، بنفس نظام الدروس (القسم s12) =====
+   المحتوى في areas/f{الكلية}y{التخصص}s12 بصيغة الدروس نفسها (مجلدات وروابط)، فلا تلزم قواعد Firebase جديدة.
+   اقتراحات الطلبة تمر بنظام pend نفسه: لا تظهر إلا بعد موافقة المسؤول.
+   الخفّة: فيديو واحد محمّل في كل لحظة والباقي صور مصغّرة. الاقتصاد: قراءة القسم بمهلة الدروس وبلا مستمع دائم. */
+(() => {
+const SEC_R = 12;
+const L = (a, f, e) => [a, f, e][S.lang || 0];
+const jget = (k, d) => { try { return JSON.parse(LS[k] || "") ?? d; } catch (e) { return d; } };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const I = {
+  x: "M6 6l12 12M18 6L6 18", plus: "M12 5v14M5 12h14", play: "M8 5.5v13l11-6.5z", out: "M14 4h6v6M20 4L10 14M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+  vol: "M4 9.5v5h4l5 4.5V5L8 9.5zM16.5 9c1.3 1.4 1.3 4.6 0 6M19 6.5c2.4 2.7 2.4 8.3 0 11", mute: "M4 9.5v5h4l5 4.5V5L8 9.5zM16.5 9.5l5 5M21.5 9.5l-5 5",
+  down: "M6 9l6 6 6-6", trash: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13", gear: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", check: "M5 12.5l4.5 4.5L19 7.5"
+};
+const svg = (d, z = 21, fill) => `<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="${fill ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const btn = (cls, html, label, fn) => { const b = el("button", cls); b.type = "button"; b.innerHTML = html; if (label) { b.title = label; b.setAttribute("aria-label", label); } b.onclick = fn; return b; };
+
+const areaOf = (f, y) => `f${f}y${y}s${SEC_R}`;
+const AREA = /^f(\d+)y(\d+)s12$/;
+const canEdit = () => !window.VDEMO && !!CA();
+const isBoss = () => !window.VDEMO && !!S.admin && !!window.VSUG;
+const pendOf = () => (isBoss() ? window.VSUG.items() : []).filter((it) => AREA.test(it.a || ""));
+
+/* ---------------- أيقونة القسم (لكل الأنماط) ---------------- */
+document.body.insertAdjacentHTML("afterbegin", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="rlG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9ac4"/><stop offset=".5" stop-color="#ff3d7f"/><stop offset="1" stop-color="#6f3df4"/></linearGradient><linearGradient id="rlW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfe6ff"/></linearGradient></defs></svg>`);
+const reelIcon = (z) => `<svg viewBox="0 0 24 24" width="${z}" height="${z}" style="overflow:visible;flex:none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3.4" width="18" height="17.6" rx="5" fill="url(#rlG)" stroke="#fff" stroke-width=".8"/><path d="M3.5 8.8H20.5M8.4 4L11 8.6M13.8 3.8L16.4 8.6" stroke="#fff" stroke-width="1.15" fill="none"/><path d="M10 11.6v5.8l5-2.9z" fill="url(#rlW)" stroke="#fff" stroke-width="1"/>${upd() == "winter" ? '<path d="M4.4 5.9C5.2 3.6 6.5 2.9 8 2.9h8c1.6 0 2.9.8 3.6 3.1-1.3-.5-2 .9-3.5.3-1.3-.5-2.1.7-3.5.2-1.3-.5-2.3.8-3.7.2-1.3-.5-2.3.6-3.5-.1-.9-.4-1.9-.2-3-.7z" fill="#fff"/>' : ""}</svg>`;
+if (typeof PM == "object") PM[SEC_R] = [".aaaaaa.", "awaawaaw", "wawwawwa", "rrrrrrrr", "rrrwrrrr", "rrrwwrrr", "rrrwrrrr", ".rrrrrr."];
+const pxi0 = window.PXI;
+window.PXI = (id, s) => id === SEC_R && upd() != "8bit" ? reelIcon(s) : pxi0 ? pxi0(id, s) : null;
+
+document.head.append(el("style", "", `
+#reelfab{position:fixed;left:calc(10px + env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + clamp(230px,40vh,330px));z-index:8;display:flex;flex-direction:column;align-items:center;gap:5px;width:auto;min-width:0;margin:0;padding:0;background:none;border:0;box-shadow:none;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#reelfab[hidden],#reelfab i[hidden]{display:none}
+#reelfab .rf-ring{display:block;width:62px;height:62px;padding:3px;box-sizing:border-box;border-radius:50%;background:conic-gradient(from 200deg,var(--a1),#ffc93c,#7c4dff,var(--a1));box-shadow:0 8px 20px rgba(0,0,0,.35),0 0 16px color-mix(in srgb,var(--a1) 45%,transparent)}
+#reelfab .rf-in{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 28%,#43286f,#160b2d 72%)}
+#reelfab b{font-size:12px;line-height:1;padding:5px 10px;border-radius:999px;background:rgba(12,6,28,.72);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+#reelfab i{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:999px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:800;background:#ff3b5c;border:2px solid #fff}
+#reelfab:active .rf-ring{transform:scale(.93)}
+#reelfab.rf-sm .rf-ring{width:48px;height:48px;padding:2.5px}
+#reelfab.rf-sm .rf-in>*{transform:scale(.76)}
+#reelfab.rf-sm b{display:none}
+html[data-upd="8bit"] #reelfab .rf-ring{border-radius:0;background:var(--a1);box-shadow:4px 4px 0 #0000008c}
+html[data-upd="8bit"] #reelfab :is(.rf-in,i){border-radius:0}
+html[data-upd="8bit"] #reelfab b{border-radius:0;border:2px solid var(--a1)}
+html[data-upd="8bit"] #rlv :is(.rl-ib,.rl-pill,.rl-chips button,.rl-stage,.rl-pend,.rl-judge button){border-radius:0}
+@media (prefers-reduced-motion:no-preference){#reelfab .rf-ring{animation:rfbob 3.4s ease-in-out infinite}#rlv{animation:rlin .22s ease-out}}
+@keyframes rfbob{50%{translate:0 -4px}}
+@keyframes rlin{from{opacity:0;translate:0 22px}}
+html.rl-open{overflow:hidden}
+html.rl-open .dlg{z-index:995}
+#rlv{position:fixed;inset:0;z-index:990;overflow:hidden;color:#fff;background:radial-gradient(120% 80% at 50% 0,#251340 0,#0c0619 58%,#06030d 100%)}
+#rlv button{font-family:inherit;cursor:pointer;margin:0;box-shadow:none;-webkit-tap-highlight-color:transparent}
+.rl-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 9px) 10px 6px}
+.rl-ttl{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;text-align:start}
+.rl-ttl b{font-size:17px}
+.rl-ttl small{font-size:11.5px;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl-ib{flex:none;width:40px;height:40px;min-width:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff}
+.rl-pill{flex:none;display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font-weight:800;font-size:13px}
+.rl-pill.add{border:0;background:var(--a1);color:var(--bt)}
+.rl-chips{position:absolute;top:calc(env(safe-area-inset-top) + 57px);left:0;right:0;z-index:5;display:none;gap:7px;overflow-x:auto;padding:1px 10px 4px;scrollbar-width:none}
+.has-chips .rl-chips{display:flex}
+.rl-chips button{flex:none;height:30px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}
+.rl-chips button.on{background:#fff;border-color:#fff;color:#160b2d}
+.rl-feed{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.rl-feed::-webkit-scrollbar,.rl-chips::-webkit-scrollbar{display:none}
+.rl-slide{position:relative;height:100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 58px) 8px calc(env(safe-area-inset-bottom) + 10px)}
+.has-chips .rl-slide{padding-top:calc(env(safe-area-inset-top) + 96px)}
+.rl-stage{position:relative;flex:none;height:100%;max-height:calc((100vw - 16px) * 16 / 9);aspect-ratio:9/16;max-width:100%;border-radius:20px;overflow:hidden;background:#000;box-shadow:0 12px 40px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12)}
+.rl-poster{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#2c1754,#120a26 60%,#0a0616)}
+.rl-poster.tt,.rl-poster.tts{background:linear-gradient(160deg,#0c2a30,#120a26 50%,#34101f)}
+.rl-poster.ig,.rl-poster.igs{background:linear-gradient(160deg,#46155e,#63143c 52%,#1c0b10)}
+.rl-poster.fb{background:linear-gradient(160deg,#123066,#0d1330 60%,#080a18)}
+.rl-poster.gd{background:linear-gradient(160deg,#0d3a2a,#101c26 60%,#070d12)}
+.rl-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rl-poster img.fit{object-fit:contain}
+.rl-ph{display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 20px;text-align:center;font-weight:800}
+.rl-ph span{font-size:13px;font-weight:600;opacity:.75;line-height:1.7}
+.rl-stage>iframe,.rl-stage>video{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .25s}
+.rl-stage>iframe.on,.rl-stage>video.on{opacity:1}
+.rl-stage>video{object-fit:contain;background:#000}
+.rl-shield{position:absolute;inset:0;z-index:2}
+.rl-stage.ext .rl-shield{left:auto;right:auto;inset-inline-end:0;width:22%}
+.rl-stage.noplay .rl-shield{display:none}
+.rl-glyph{position:absolute;top:50%;left:50%;translate:-50% -50%;z-index:2;width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);pointer-events:none}
+.rl-stage.playing .rl-glyph,.rl-stage.ext .rl-glyph,.rl-stage.noplay .rl-glyph{display:none}
+.rl-hint{display:none;position:absolute;top:12px;left:50%;translate:-50% 0;z-index:3;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.68);font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none}
+.rl-stage.needsound .rl-hint{display:flex}
+.rl-info{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;gap:5px;padding:46px 14px 14px;padding-inline-end:64px;background:linear-gradient(transparent,rgba(0,0,0,.8));text-align:start}
+.rl-info b{font-size:15.5px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.rl-info small{font-size:12px;opacity:.82}
+.rl-stage.ext .rl-info{top:0;bottom:auto;padding-top:11px;padding-bottom:30px;padding-inline-end:14px;background:linear-gradient(rgba(0,0,0,.82),transparent)}
+.rl-rail{position:absolute;inset-inline-end:8px;bottom:12px;z-index:4;display:flex;flex-direction:column;gap:10px}
+.rl-rail .rl-ib{width:44px;height:44px;background:rgba(0,0,0,.5)}
+.rl-stage.ext .rl-rail{bottom:64px}
+.rl-rail .rl-next{display:none}
+.rl-stage.ext .rl-rail .rl-next{display:flex}
+@media (pointer:fine){.rl-rail .rl-next{display:flex}}
+.rl-pend{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:var(--a1);color:var(--bt);font-size:11.5px;font-weight:800}
+.rl-judge{display:flex;gap:8px;margin-top:4px}
+.rl-judge button{flex:1;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:14px}
+.rl-judge .ok{border:0;background:#1f9d55;color:#fff}
+.rl-judge .no{border:1.5px solid #ff7b7b;background:rgba(0,0,0,.4);color:#ff9a9a}
+.rl-judge button:disabled{opacity:.5}
+.rl-ext{position:relative;z-index:3;margin-top:4px}
+.rl-slide.rl-empty{flex-direction:column;gap:12px;text-align:center;padding-inline:26px}
+.rl-empty b{font-size:18px}
+.rl-empty span{opacity:.72;line-height:1.7}
+.rl-backw{display:flex;justify-content:center;margin:0 0 6px}
+.rl-backw button{display:inline-flex;align-items:center;gap:6px;font-weight:800}
+`));
+
+/* ---------------- التعرف على الرابط ---------------- */
+const PLAY = new Set(["yt", "tt", "ig", "fb", "gd", "file"]), CTL = new Set(["yt", "tt", "file"]);
+function parseVideo(raw) {
+  let u;
+  try { u = new URL(String(raw || "").trim()); } catch (e) { return null; }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+  const h = u.hostname.toLowerCase().replace(/^(www|m|web|mbasic)\./, ""), p = u.pathname;
+  const R = (k, id, x) => ({ k, id, url: u.href, ...x });
+  let m;
+  if (h === "youtu.be") return (m = p.match(/^\/([\w-]{11})/)) ? R("yt", m[1], { tall: true }) : null;
+  if (h === "youtube.com" || h === "youtube-nocookie.com" || h === "music.youtube.com") {
+    if ((m = p.match(/^\/(shorts|embed|live|v)\/([\w-]{11})/))) return R("yt", m[2], { tall: m[1] === "shorts" });
+    const v = u.searchParams.get("v");
+    return /^[\w-]{11}$/.test(v || "") ? R("yt", v) : null;
+  }
+  if (h === "vm.tiktok.com" || h === "vt.tiktok.com" || (h === "tiktok.com" && /^\/t\//.test(p))) return R("tts", "");
+  if (h === "tiktok.com") return (m = p.match(/\/(?:video|photo|v|player\/v1|embed\/v2|embed)\/(\d{8,})/)) ? R("tt", m[1]) : null;
+  if (h === "instagram.com" || h === "instagr.am") {
+    if (/^\/share\//.test(p)) return R("igs", "");
+    return (m = p.match(/\/(reel|reels|p|tv)\/([\w-]+)/)) ? R("ig", m[2], { t: m[1] === "reels" ? "reel" : m[1] }) : null;
+  }
+  if (h === "facebook.com" || h === "fb.watch" || h === "fb.com")
+    return h === "fb.watch" || /^\/(reel|watch|share\/[rv])\b|\/videos\//.test(p) ? R("fb", "") : null;
+  if (h === "drive.google.com") {
+    const id = (m = p.match(/\/file\/d\/([\w-]+)/)) ? m[1] : u.searchParams.get("id");
+    return id && /^[\w-]+$/.test(id) ? R("gd", id) : null;
+  }
+  if (/\.(mp4|webm|m4v|mov|ogv)$/i.test(p) || (h === "firebasestorage.googleapis.com" && /\.(mp4|webm|m4v|mov)/i.test(p))) return R("file", "");
+  return null;
+}
+const provName = (v) => !v ? L("رابط", "Lien", "Link") : ({ yt: v.tall ? "YouTube Shorts" : "YouTube", tt: "TikTok", tts: "TikTok", ig: "Instagram", igs: "Instagram", fb: "Facebook", gd: "Google Drive" })[v.k] || L("فيديو", "Vidéo", "Video");
+function srcOf(v) {
+  if (v.k === "yt") {
+    const o = /^https?:$/.test(location.protocol) ? "&origin=" + encodeURIComponent(location.origin) : "";
+    return `https://www.youtube.com/embed/${v.id}?autoplay=1&mute=1&playsinline=1&controls=0&rel=0&loop=1&playlist=${v.id}&enablejsapi=1&iv_load_policy=3&fs=0${o}`;
+  }
+  if (v.k === "tt") return `https://www.tiktok.com/player/v1/${v.id}?autoplay=1&loop=1&controls=0&progress_bar=0&play_button=0&volume_control=0&fullscreen_button=0&timestamp=0&music_info=0&description=0&rel=0&native_context_menu=0`;
+  if (v.k === "ig") return `https://www.instagram.com/${v.t}/${v.id}/embed/`;
+  if (v.k === "fb") return `https://www.facebook.com/plugins/video.php?show_text=false&href=${encodeURIComponent(v.url)}`;
+  return `https://drive.google.com/file/d/${v.id}/preview`;
+}
+
+/* رابط TikTok المختصر لا يحوي رقم المقطع: نسأل TikTok عنه، وإن تعذّر يبقى الرابط كما هو */
+async function fullTikTok(u) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 5000);
+  try {
+    const j = await (await fetch("https://www.tiktok.com/oembed?url=" + encodeURIComponent(u), { signal: c.signal })).json();
+    const m = String(j.html || "").match(/data-video-id="(\d+)"/);
+    return m ? `https://www.tiktok.com/@${encodeURIComponent(j.author_unique_id || "_")}/video/${m[1]}` : null;
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
+/* فحص رابط قبل حفظه أو اقتراحه: {url} مقبول، أو {err}؛ وsoft تعني أن الضغط ثانية يرسله كما هو */
+async function checkLink(url) {
+  const v = parseVideo(url);
+  if (!v) return { err: L("هذا ليس رابط فيديو. المقبول: YouTube وTikTok وInstagram وFacebook وDrive أو ملف mp4.", "Ce n'est pas un lien vidéo reconnu (YouTube, TikTok, Instagram, Facebook, Drive, mp4).", "Not a recognised video link (YouTube, TikTok, Instagram, Facebook, Drive, mp4).") };
+  if (v.k === "tts") {
+    const full = await fullTikTok(v.url);
+    return full ? { url: full } : { soft: true, err: L("رابط TikTok المختصر قد لا يشتغل داخل الريلز. الأفضل الرابط الكامل (افتح المقطع في المتصفح وانسخ الرابط الذي فيه ‎/video/‎)، أو اضغط مرة ثانية للإرسال كما هو.", "Un lien TikTok court peut ne pas se lire ici. Préférez le lien complet (avec /video/), ou appuyez encore pour envoyer tel quel.", "A short TikTok link may not play here. Use the full link (with /video/), or press again to send it as is.") };
+  }
+  if (v.k === "igs") return { soft: true, err: L("رابط المشاركة هذا لا يشتغل داخل الريلز. افتح المقطع وانسخ رابطه الذي فيه ‎/reel/‎، أو اضغط مرة ثانية للإرسال كما هو.", "Ce lien de partage ne se lit pas ici. Copiez le lien avec /reel/, ou appuyez encore pour envoyer tel quel.", "This share link won't play here. Copy the link with /reel/, or press again to send it as is.") };
+  return { url };
+}
+
+/* ---------------- الحالة والبيانات ---------------- */
+let V = null;
+const soundOn = () => LS.rlSnd !== "0";
+
+async function fetchArea(a) {
+  if (window.VDEMO) return;
+  let r;
+  try { r = await NET.call("GET", "/a/" + a + "?v=" + (LS["v_" + a] || -1)); } catch (e) { r = { rc: 0 }; }
+  if (r.rc == 403 && r.js && r.js.e == "expired") toast(L("انتهى اشتراكك", "Abonnement expiré", "Subscription expired"));
+  if (r.rc == 200 && r.js && !r.js.same && r.js.n) {
+    LS["d_" + a] = JSON.stringify(r.js.n);
+    LS["v_" + a] = r.js.v;
+  }
+}
+async function saveArea(a, list) {
+  LS["d_" + a] = JSON.stringify(list);
+  render();
+  const r = await NET.call("PUT", "/a/" + a, { base: +(LS["v_" + a] || -1), n: list });
+  if (r.rc == 200 && r.js) { LS["v_" + a] = r.js.v; return true; }
+  delete LS["v_" + a];
+  delete LS["ck/a/" + a];
+  toast(r.rc == 409 ? L("عدّل مسؤول آخر هذا القسم، حُدِّث المحتوى", "Modifié par un autre admin", "Another admin changed this") : r.rc == 403 ? L("لا تملك صلاحية التعديل", "Pas d'autorisation", "No permission") : L("لم يُحفظ على السيرفر", "Non enregistré", "Not saved"));
+  await fetchArea(a);
+  render();
+  return false;
+}
+
+const foldersOf = (all) => all.filter((n) => n.k == "f" && n.p == -1);
+function under(all, parent, root) {
+  let p = parent, g = 0;
+  while (p != -1 && g++ < 30) {
+    if (p == root) return true;
+    const n = all.find((z) => z.id == p);
+    p = n ? n.p : -1;
+  }
+  return false;
+}
+function feedItems(all) {
+  const inChip = (p) => V.chip == -1 || under(all, p, V.chip);
+  const links = all.filter((n) => n.k == "l" && inChip(n.p)).sort((a, b) => (b.pn | 0) - (a.pn | 0));
+  const pend = pendOf().filter((it) => it.a == V.a && inChip(it.p)).map((it) => ({ id: "p:" + it.id, t: it.t, u: it.u, p: it.p, pend: it }));
+  return [...pend, ...links];
+}
+function folderPath(all, p) {
+  const names = [];
+  let x = all.find((n) => n.id == p && n.k == "f"), g = 0;
+  while (x && g++ < 30) { names.unshift(x.t); x = all.find((n) => n.id == x.p && n.k == "f"); }
+  return names.join(" › ");
+}
+
+/* ---------------- بناء الشرائح ---------------- */
+function poster(v, item) {
+  const w = el("div", "rl-poster " + (v ? v.k : "")), ph = el("div", "rl-ph"), ic = el("i");
+  ic.innerHTML = reelIcon(54);
+  ph.append(ic, el("b", "", provName(v)));
+  w.append(ph);
+  if (!v || !PLAY.has(v.k)) {
+    ph.append(el("span", "", L("هذا الرابط يُفتح خارج التطبيق", "Ce lien s'ouvre hors de l'appli", "This link opens outside the app")),
+      btn("rl-pill add rl-ext", svg(I.out, 16) + `<span>${L("فتح المقطع", "Ouvrir", "Open clip")}</span>`, "", () => window.open(item.u, "_blank", "noopener")));
+    return w;
+  }
+  const src = v.k === "yt" ? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg` : v.k === "gd" ? `https://drive.google.com/thumbnail?id=${v.id}&sz=w720` : "";
+  if (src) {
+    const im = el("img", v.k === "yt" && v.tall ? "" : "fit");
+    im.alt = "";
+    im.loading = "lazy";
+    im.decoding = "async";
+    im.onerror = () => im.remove();
+    im.onload = () => { ph.hidden = true; ph.style.display = "none"; };
+    im.src = src;
+    w.append(im);
+  }
+  return w;
+}
+function slide(item, all) {
+  const s = el("section", "rl-slide"), st = el("div", "rl-stage"), v = parseVideo(item.u);
+  s._item = item; s._id = item.id; s._v = v;
+  if (!v || !PLAY.has(v.k)) st.classList.add("noplay");
+  const shield = el("div", "rl-shield"), glyph = el("div", "rl-glyph"), hint = el("div", "rl-hint");
+  shield.onclick = () => tap(s);
+  glyph.innerHTML = svg(I.play, 30, true);
+  hint.innerHTML = svg(I.mute, 15) + `<span>${L("اضغط لتشغيل الصوت", "Touchez pour le son", "Tap for sound")}</span>`;
+  const info = el("div", "rl-info");
+  if (item.pend) {
+    const b = el("span", "rl-pend");
+    b.textContent = L("بانتظار موافقتك", "En attente de validation", "Waiting for you");
+    info.append(b, el("small", "", L("من: ", "De : ", "From: ") + (item.pend.nm ? item.pend.nm + " · " : "") + item.pend.by));
+  }
+  info.append(el("b", "", item.t));
+  const path = folderPath(all, item.p);
+  if (path) info.append(el("small", "", path));
+  if (item.pend) {
+    const row = el("div", "rl-judge");
+    row.append(btn("ok", svg(I.check, 17) + `<span>${L("قبول", "Accepter", "Accept")}</span>`, "", () => judge(item, true, row)),
+      btn("no", svg(I.x, 17) + `<span>${L("رفض", "Refuser", "Reject")}</span>`, "", () => judge(item, false, row)));
+    info.append(row);
+  }
+  const rail = el("div", "rl-rail");
+  if (v && CTL.has(v.k)) rail.append(btn("rl-ib rl-snd", svg(soundOn() ? I.vol : I.mute), L("الصوت", "Son", "Sound"), toggleSound));
+  rail.append(btn("rl-ib", svg(I.out), L("فتح الأصل", "Ouvrir l'original", "Open original"), () => window.open(item.u, "_blank", "noopener")));
+  if (canEdit() && !item.pend) rail.append(btn("rl-ib", svg(I.trash), L("حذف", "Supprimer", "Delete"), () => del(item)));
+  rail.append(btn("rl-ib rl-next", svg(I.down), L("التالي", "Suivant", "Next"), () => go(s, 1)));
+  st.append(poster(v, item), shield, glyph, hint, info, rail);
+  s.append(st);
+  return s;
+}
+function emptySlide() {
+  const s = el("section", "rl-slide rl-empty"), ic = el("i");
+  ic.innerHTML = reelIcon(76);
+  s.append(ic, el("b", "", V.loading ? L("جارٍ التحميل…", "Chargement…", "Loading…") : L("لا توجد مقاطع بعد", "Aucun clip pour l'instant", "No clips yet")));
+  if (!V.loading && !window.VDEMO) {
+    s.append(el("span", "", canEdit() ? L("أضف أول مقطع لهذا التخصص.", "Ajoutez le premier clip.", "Add the first clip.") : L("كن أول من يقترح مقطعاً مفيداً لزملائك.", "Proposez le premier clip utile.", "Be the first to suggest a useful clip.")),
+      btn("rl-pill add", svg(I.plus, 16) + `<span>${canEdit() ? L("أضف مقطعاً", "Ajouter un clip", "Add a clip") : L("اقترح مقطعاً", "Proposer un clip", "Suggest a clip")}</span>`, "", add));
+  }
+  return s;
+}
+function drawChips(folders) {
+  V.chips.textContent = "";
+  V.box.classList.toggle("has-chips", !!folders.length);
+  if (!folders.length) return;
+  [{ id: -1, t: L("الكل", "Tout", "All") }, ...folders].forEach((f) => {
+    const b = btn(V.chip == f.id ? "on" : "", "", "", () => { V.chip = f.id; V.keep = null; render(true); });
+    b.textContent = f.t;
+    V.chips.append(b);
+  });
+}
+function render(fromTop) {
+  if (!V) return;
+  const all = jget("d_" + V.a, []), folders = foldersOf(all);
+  if (V.chip != -1 && !folders.some((n) => n.id == V.chip)) V.chip = -1;
+  const items = feedItems(all);
+  const sig = JSON.stringify([V.chip, folders.map((n) => [n.id, n.t]), items.map((x) => [x.id, x.t, x.u, x.p, x.pn | 0]), !items.length && V.loading]);
+  if (sig === V.sig) return;
+  V.sig = sig;
+  const want = fromTop ? null : V.keep ?? (V.cur ? V.cur._id : null), at = V.cur ? [...V.feed.children].indexOf(V.cur) : 0;
+  V.keep = null;
+  deactivate();
+  V.io.disconnect();
+  drawChips(folders);
+  V.feed.textContent = "";
+  if (!items.length) { V.feed.append(emptySlide()); return; }
+  const slides = items.map((x) => slide(x, all));
+  V.feed.append(...slides);
+  /* نبقى على المقطع نفسه؛ وإن حُذف أو عولج فعلى ما حل محله */
+  const first = fromTop ? slides[0] : slides.find((s) => s._id === want) || slides[Math.min(Math.max(at, 0), slides.length - 1)];
+  V.feed.scrollTop = first.offsetTop;
+  activate(first);
+  slides.forEach((s) => V.io.observe(s));
+}
+
+/* ---------------- التشغيل ---------------- */
+function activate(s) {
+  if (!V || V.cur === s) return;
+  deactivate();
+  V.cur = s;
+  const v = s._v;
+  if (!v) return;
+  if (v.k === "tts") {
+    fullTikTok(v.url).then((u) => {
+      if (!u || !V || V.cur !== s) return;
+      const st = s.firstChild;
+      s._v = parseVideo(u);
+      st.classList.remove("noplay");
+      st.querySelector(".rl-poster").replaceWith(poster(s._v, s._item));
+      st.querySelector(".rl-rail").prepend(btn("rl-ib rl-snd", svg(soundOn() ? I.vol : I.mute), L("الصوت", "Son", "Sound"), toggleSound));
+      V.cur = null;
+      activate(s);
+    });
+    return;
+  }
+  if (!PLAY.has(v.k)) return;
+  const st = s.firstChild, before = st.querySelector(".rl-shield");
+  Object.assign(V, { kind: v.k, state: -1, userPaused: false, muted: true, blocked: false, unmuteAt: 0, heard: false });
+  st.classList.add(CTL.has(v.k) ? "ctl" : "ext");
+  if (v.k === "file") {
+    const m = el("video");
+    m.playsInline = true;
+    m.loop = true;
+    m.preload = "auto";
+    m.muted = !soundOn();
+    V.muted = m.muted;
+    m.onloadeddata = () => m.classList.add("on");
+    m.onplaying = () => { if (V && V.media === m) onState(1); };
+    m.onpause = () => { if (V && V.media === m) onState(2); };
+    m.src = v.url;
+    st.insertBefore(m, before);
+    V.media = m;
+    m.play().catch(() => {
+      if (!V || V.media !== m) return;
+      m.muted = V.muted = V.blocked = true;
+      st.classList.add("needsound");
+      paintSound();
+      m.play().catch(() => {});
+    });
+  } else {
+    const f = el("iframe");
+    f.title = s._item.t;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen; clipboard-write";
+    f.allowFullscreen = true;
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.onload = () => {
+      f.classList.add("on");
+      if (v.k !== "yt") return;
+      /* نطلب من مشغّل YouTube أن يرسل حالته */
+      const hello = () => V && V.media === f && !V.heard && f.contentWindow && f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
+      hello();
+      setTimeout(hello, 600);
+      setTimeout(hello, 1800);
+    };
+    f.src = srcOf(v);
+    st.insertBefore(f, before);
+    V.media = f;
+  }
+  paintSound();
+}
+function deactivate() {
+  if (!V) return;
+  const m = V.media;
+  V.media = null;
+  if (m) {
+    if (m.tagName == "VIDEO") { m.pause(); m.removeAttribute("src"); m.load(); }
+    m.remove();
+  }
+  if (V.cur && V.cur.firstChild) V.cur.firstChild.classList.remove("ctl", "ext", "playing", "paused", "needsound");
+  V.cur = null;
+}
+function cmd(c) {
+  const m = V && V.media;
+  if (!m) return;
+  if (c === "mute") V.muted = true;
+  if (c === "unmute") V.muted = false;
+  if (V.kind === "yt" && m.contentWindow)
+    m.contentWindow.postMessage(JSON.stringify({ event: "command", func: { play: "playVideo", pause: "pauseVideo", mute: "mute", unmute: "unMute" }[c], args: [] }), "*");
+  else if (V.kind === "tt" && m.contentWindow)
+    m.contentWindow.postMessage({ type: { play: "play", pause: "pause", mute: "mute", unmute: "unMute" }[c], value: undefined, "x-tiktok-player": true }, "*");
+  else if (V.kind === "file") {
+    if (c === "play") m.play().catch(() => {});
+    else if (c === "pause") m.pause();
+    else m.muted = c === "mute";
+  }
+}
+function onState(n) {
+  const st = V.cur && V.cur.firstChild;
+  if (!st) return;
+  V.state = n;
+  if (n === 1) {
+    st.classList.add("playing");
+    if (soundOn() && V.muted && !V.blocked) { V.unmuteAt = Date.now(); cmd("unmute"); }
+  } else if (n === 2) {
+    /* توقف فور رفع الكتم: المتصفح يمنع الصوت التلقائي، فنعيد التشغيل صامتاً */
+    if (!V.userPaused && V.unmuteAt && Date.now() - V.unmuteAt < 1500) {
+      V.unmuteAt = 0;
+      V.blocked = true;
+      cmd("mute");
+      cmd("play");
+      st.classList.add("needsound");
+    } else st.classList.remove("playing");
+  }
+  paintSound();
+}
+function tap(s) {
+  if (!V || s !== V.cur || !CTL.has(V.kind) || !V.media) return;
+  const st = s.firstChild;
+  if (soundOn() && V.blocked) {
+    V.blocked = false;
+    V.unmuteAt = 0;
+    cmd("unmute");
+    st.classList.remove("needsound");
+    paintSound();
+    if (st.classList.contains("playing")) return;
+  }
+  if (st.classList.contains("playing")) {
+    V.userPaused = true;
+    st.classList.remove("playing");
+    cmd("pause");
+  } else {
+    V.userPaused = false;
+    st.classList.add("playing");
+    cmd("play");
+  }
+}
+function toggleSound() {
+  if (!V) return;
+  const on = !(soundOn() && !V.blocked);
+  LS.rlSnd = on ? "1" : "0";
+  V.blocked = false;
+  V.unmuteAt = 0;
+  cmd(on ? "unmute" : "mute");
+  if (V.cur) V.cur.firstChild.classList.remove("needsound");
+  paintSound();
+}
+function paintSound() {
+  if (!V) return;
+  const html = svg(soundOn() && !V.blocked ? I.vol : I.mute);
+  V.feed.querySelectorAll(".rl-snd").forEach((b) => { if (b.innerHTML !== html) b.innerHTML = html; });
+}
+addEventListener("message", (e) => {
+  if (!V || !V.media || V.media.tagName != "IFRAME" || e.source !== V.media.contentWindow) return;
+  let d = e.data;
+  if (typeof d === "string") { try { d = JSON.parse(d); } catch (x) { return; } }
+  if (!d) return;
+  if (V.kind === "yt") {
+    V.heard = true;
+    const n = d.event === "onStateChange" ? d.info : d.info && d.info.playerState;
+    if (typeof n === "number" && n !== V.state) onState(n);
+  } else if (V.kind === "tt" && d["x-tiktok-player"]) {
+    if (d.type === "onPlayerReady") { if (!soundOn()) cmd("mute"); cmd("play"); }
+    else if (d.type === "onStateChange") onState(d.value);
+    else if (d.type === "onPlayerError" && ((d.value && d.value.errorCode) || d.value) == 3002) {
+      V.blocked = true;
+      cmd("mute");
+      cmd("play");
+      V.cur.firstChild.classList.add("needsound");
+      paintSound();
+    }
+  }
+});
+
+/* ---------------- الإضافة والحذف والمراجعة ---------------- */
+function add() {
+  if (!V) return;
+  if (canEdit()) return addDirect();
+  if (window.VSUG) window.VSUG.ask(V.chip, V.a, checkLink, L("اقتراح مقطع", "Proposer un clip", "Suggest a clip"), L("عنوان المقطع", "Titre du clip", "Clip title"));
+}
+function addDirect() {
+  const a = V.a, folders = foldersOf(jget("d_" + a, []));
+  const u = inp("https://..."), t = inp(L("عنوان المقطع", "Titre du clip", "Clip title"));
+  u.dir = "ltr";
+  u.inputMode = "url";
+  t.maxLength = 120;
+  const sel = folders.length ? selb([L("بدون مجلد", "Sans dossier", "No folder"), ...folders.map((n) => n.t)], folders.findIndex((n) => n.id == V.chip) + 1) : null;
+  const note = el("div", "mu", "YouTube · TikTok · Instagram · Facebook · Drive · mp4");
+  note.style.marginTop = "8px";
+  let busy = false, softOk = "";
+  dlg(L("مقطع جديد", "Nouveau clip", "New clip"), [u, t, ...(sel ? [sel] : []), note], [[CX()[0]], [SV(), (d) => {
+    if (busy) return false;
+    let url = u.value.trim();
+    if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+    url = url.replace(/^https?/i, (m) => m.toLowerCase());
+    if (!/^https?:\/\/[^\s\/]+\.[^\s]+$/i.test(url)) { toast(L("أدخل رابطاً صحيحاً", "Lien non valide", "Enter a valid link")); return false; }
+    busy = true;
+    note.textContent = L("جارٍ الحفظ…", "Enregistrement…", "Saving…");
+    (async () => {
+      let final = url;
+      if (softOk !== url) {
+        const c = await checkLink(url);
+        if (c.err) { busy = false; note.textContent = c.err; if (c.soft) softOk = url; return; }
+        final = c.url;
+      }
+      await fetchArea(a);
+      const list = jget("d_" + a, []), p = sel && +sel.value > 0 ? folders[+sel.value - 1].id : -1, id = Date.now();
+      list.unshift({ id, p, k: "l", t: t.value.trim().slice(0, 120) || L("مقطع ", "Clip ", "Clip ") + provName(parseVideo(final)), u: final });
+      d.remove();
+      if (V && V.a == a) { if (V.chip != -1 && V.chip != p) V.chip = -1; V.keep = id; }
+      if (await saveArea(a, list)) toast(L("أُضيف المقطع", "Clip ajouté", "Clip added"));
+    })();
+    return false;
+  }]]);
+}
+function del(item) {
+  const a = V.a, q = el("div", "mu", item.t);
+  dlg(L("حذف المقطع؟", "Supprimer le clip ?", "Delete clip?"), q, [[L("لا", "Non", "No")], [L("نعم", "Oui", "Yes"), () => {
+    fetchArea(a).then(() => {
+      const list = jget("d_" + a, []), i = list.findIndex((n) => n.id == item.id);
+      if (i >= 0) { list.splice(i, 1); saveArea(a, list); }
+    });
+  }]]);
+}
+async function judge(item, ok, row) {
+  row.querySelectorAll("button").forEach((b) => { b.disabled = true; });
+  try {
+    const done = await window.VSUG.decide(item.pend, ok);
+    toast(!done ? L("عولج من قبل", "Déjà traité", "Already handled") : ok ? L("قُبل وصار ظاهراً للطلبة", "Accepté et visible", "Accepted and visible") : L("رُفض المقطع", "Clip refusé", "Clip rejected"));
+    render();
+    updFab();
+  } catch (e) {
+    row.querySelectorAll("button").forEach((b) => { b.disabled = false; });
+    toast(L("تعذّر، تحقق من الاتصال", "Échec, vérifiez la connexion", "Failed, check your connection"));
+  }
+}
+function go(s, d) {
+  if (!V || !s) return;
+  const t = d > 0 ? s.nextElementSibling : s.previousElementSibling;
+  if (t) V.feed.scrollTo({ top: t.offsetTop, behavior: "smooth" });
+}
+
+/* ---------------- الفتح والإغلاق ---------------- */
+function open(f, y, focus) {
+  if (!S.code && !window.VDEMO) return;
+  f = +f; y = +y;
+  if (!(f >= 0 && y > 0)) {
+    toast(S.admin ? L("اختر السنة ثم افتح «ريلز»", "Choisis l'année puis « Reels »", "Pick a year, then open Reels") : L("اختر تخصصك أولاً", "Choisis d'abord ta filière", "Pick your major first"));
+    return S.admin ? specs(VF[0]) : pick();
+  }
+  close(true);
+  const box = el("div");
+  box.id = "rlv";
+  box.dir = S.lang ? "ltr" : "rtl";
+  V = { f, y, a: areaOf(f, y), box, chip: -1, sig: "", cur: null, media: null, kind: "", loading: true, keep: focus ?? null };
+  V.feed = el("div", "rl-feed");
+  V.chips = el("div", "rl-chips");
+  const top = el("div", "rl-top"), ttl = el("div", "rl-ttl");
+  ttl.append(el("b", "", L("ريلز", "Reels", "Reels")), el("small", "", [T(FAC[f]), yw(y)].filter(Boolean).join(" · ")));
+  top.append(btn("rl-ib", svg(I.x), L("إغلاق", "Fermer", "Close"), () => { if (history.state && history.state.rl) history.back(); else close(); }), ttl);
+  if (canEdit()) top.append(btn("rl-pill", svg(I.gear, 16) + `<span>${L("إدارة", "Gérer", "Manage")}</span>`, "", manage));
+  if (!window.VDEMO) top.append(btn("rl-pill add", svg(I.plus, 16) + `<span>${canEdit() ? L("أضف", "Ajouter", "Add") : L("اقترح", "Proposer", "Suggest")}</span>`, "", add));
+  box.append(V.feed, top, V.chips);
+  document.body.append(box);
+  document.documentElement.classList.add("rl-open");
+  if (!(history.state && history.state.rl)) history.pushState({ rl: 1 }, "");
+  V.io = new IntersectionObserver((es) => es.forEach((e) => { if (V && e.isIntersecting && e.intersectionRatio >= .6 && e.target.isConnected) activate(e.target); }), { root: V.feed, threshold: [.6] });
+  window.__sndSync && window.__sndSync();
+  updFab();
+  const me_ = V;
+  render();
+  fetchArea(V.a).then(() => { if (V === me_) { V.loading = false; render(); } });
+  if (isBoss()) window.VSUG.loadBoss().then(() => { if (V === me_) render(); });
+}
+function close(reopening) {
+  if (!V) return;
+  deactivate();
+  V.io.disconnect();
+  V.box.remove();
+  V = null;
+  document.documentElement.classList.remove("rl-open");
+  if (reopening) return;
+  document.querySelectorAll(".dlg").forEach((d) => d.remove());
+  window.__sndSync && window.__sndSync();
+  window.VSUG && window.VSUG.refresh(true);
+  updFab();
+}
+/* شاشة الإدارة هي شاشة الدروس نفسها: مجلدات وتثبيت وترتيب وأيقونات */
+function manage() {
+  const { f, y } = V;
+  close(true);
+  if (history.state && history.state.rl) history.back();
+  window.__sndSync && window.__sndSync();
+  pf = f; py = y; sec = SEC_R; stack = []; q = qv = "";
+  content();
+  updFab();
+  fetchArea(areaOf(f, y)).then(() => { if (view == "content" && sec == SEC_R && !V) content(); });
+}
+function openPending(it) {
+  const m = AREA.exec(it.a || "");
+  if (!m) return openLink(it.u);
+  document.querySelectorAll(".dlg").forEach((d) => d.remove());
+  open(+m[1], +m[2], "p:" + it.id);
+}
+addEventListener("popstate", () => { if (V && !(history.state && history.state.rl)) close(); });
+addEventListener("keydown", (e) => {
+  if (!V || document.querySelector(".dlg")) return;
+  if (e.key == "Escape") { if (history.state && history.state.rl) history.back(); else close(); }
+  else if (e.key == "ArrowDown" || e.key == "PageDown") { e.preventDefault(); go(V.cur, 1); }
+  else if (e.key == "ArrowUp" || e.key == "PageUp") { e.preventDefault(); go(V.cur, -1); }
+  else if (e.key == " " && e.target === document.body) { e.preventDefault(); if (V.cur) tap(V.cur); }
+});
+/* لا يستمر الصوت والتطبيق في الخلفية */
+document.addEventListener("visibilitychange", () => {
+  if (!V || !V.cur) return;
+  if (document.hidden) { if (CTL.has(V.kind)) { cmd("pause"); V.cur.firstChild.classList.remove("playing"); } }
+});
+
+/* ---------------- الزر العائم فوق البيت ---------------- */
+const fab = btn("", `<span class="rf-ring"><span class="rf-in"></span></span><b></b><i hidden></i>`, "", () => open(S.fac, S.year));
+fab.id = "reelfab";
+fab.hidden = true;
+document.body.append(fab);
+let raf = 0, iconFor = "";
+function updFab() {
+  const show = view == "home" && !!S.code && !window.VDEMO && !V;
+  fab.hidden = !show;
+  if (!show) return;
+  if (iconFor !== upd()) { iconFor = upd(); fab.querySelector(".rf-in").innerHTML = reelIcon(36); }
+  const name = L("ريلز", "Reels", "Reels"), b = fab.querySelector("b"), i = fab.querySelector("i"), n = pendOf().length;
+  if (b.textContent !== name) { b.textContent = name; fab.setAttribute("aria-label", name); }
+  i.hidden = !n;
+  if (i.textContent !== String(n)) i.textContent = n;
+  place();
+  clearTimeout(placeT);
+  placeT = setTimeout(place, 700); /* بعد انتهاء حركة ظهور البطاقات */
+}
+/* حوالي 4 سم فوق البيت في اليسار، دون تغطية بطاقات الصفحة الرئيسية على الشاشات الصغيرة */
+let placeT = 0, sizeT = 0;
+function contentLow(x0, x1) {
+  let low = 0;
+  for (const e of $("#app").querySelectorAll("*")) {
+    const s = getComputedStyle(e);
+    if (s.visibility == "hidden" || s.opacity === "0") continue;
+    const box = s.backgroundColor != "rgba(0, 0, 0, 0)" || s.backgroundImage != "none" || parseFloat(s.borderTopWidth) > 0 || /^(svg|img)$/i.test(e.tagName);
+    const rects = box ? [e.getBoundingClientRect()] : [];
+    for (const t of e.childNodes) if (t.nodeType == 3 && t.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(t); rects.push(...g.getClientRects()); }
+    for (const r of rects) if (r.width > 1 && r.height > 1 && r.height < innerHeight * .6 && r.left < x1 && r.right > x0) low = Math.max(low, r.bottom + scrollY);
+  }
+  return low;
+}
+function place() {
+  if (fab.hidden) return;
+  const probe = document.body.appendChild(el("div"));
+  probe.style.cssText = "position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)";
+  const sb = parseFloat(getComputedStyle(probe).paddingBottom) || 0;
+  probe.remove();
+  const H = innerHeight, want = sb + Math.max(230, Math.min(H * .4, 330)), x = fab.getBoundingClientRect().left;
+  const low = contentLow(x - 3, x + 65), floor = sb + 138; /* 138: سقف البيت وزر التثبيت */
+  let mini = false, b = Math.min(want, H - low - 8 - 92);
+  if (b < floor) {
+    mini = true;
+    b = Math.min(want, H - low - 6 - 48);
+    if (b < floor) b = Math.max(sb + 8, Math.min(b, sb + 42)); /* شاشة قصيرة جدًا: تحت زر التثبيت */
+  }
+  fab.classList.toggle("rf-sm", mini);
+  fab.style.bottom = Math.round(b) + "px";
+}
+addEventListener("resize", () => { clearTimeout(sizeT); sizeT = setTimeout(place, 150); });
+new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(updFab); }).observe($("#app"), { childList: true, subtree: true });
+updFab();
+
+/* زر العودة للعرض من شاشة الإدارة */
+const content0 = content;
+content = function () {
+  content0();
+  const ls = $("#ls");
+  if (view != "content" || sec != SEC_R || !ls) return;
+  const w = el("div", "rl-backw");
+  w.append(btn("pill", svg(I.play, 15, true) + `<span>${L("عرض كريلز", "Voir en Reels", "View as Reels")}</span>`, "", () => open(pf, py)));
+  ls.prepend(w);
+};
+
+window.VREELS = { open, openPending, close, parse: parseVideo };
 })();
 </script>
 <!-- ===== الوضع التجريبي: شاشات التطبيق نفسها ببيانات وهمية، بدون سيرفر ===== -->
